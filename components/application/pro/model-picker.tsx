@@ -101,8 +101,8 @@ export function ModelPicker({ providers, value, onChange, effort, onEffortChange
       <AriaPopover ref={popoverRef} isNonModal placement={placement ?? "top start"} offset={8} className={cx(MENU_POPOVER_CLASS, "w-[341px]")}>
         <AriaDialog aria-label="Model picker" className="flex max-h-[inherit] flex-col outline-none">
           {searching ? (
-  <div className="shrink-0 px-2 pt-2" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setSearching(false); setQuery(""); } }}>
-    <SearchField value={query} onChange={setQuery} placeholder="Search models" aria-label="Quick search" size="small" shape="rounded" autoFocus />
+  <div className="shrink-0 px-2 pt-2">
+    <SearchField value={query} onChange={setQuery} placeholder="Search models" aria-label="Quick search" size="small" shape="rounded" autoFocus onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setSearching(false); setQuery(""); } }} />
   </div>
 ) : (
   <div className="flex shrink-0 items-center justify-between px-2 pt-2">

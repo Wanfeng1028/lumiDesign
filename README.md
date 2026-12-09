@@ -15,8 +15,6 @@
 
 **Lumen Design** is a complete open-source recreation of BoardUI's Pro template collection: **10 full-page templates** and **30 Pro components**, rebuilt from BoardUI's free, MIT-licensed component library with mock data standing in for the paid originals. No paywall, no license key, no account — clone it, run it, take the pages apart.
 
-🔗 **Live demo: [ui.gemmae.dev](https://ui.gemmae.dev)**
-
 ## Templates
 
 | Template | What you get | Route |

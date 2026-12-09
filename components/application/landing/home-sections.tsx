@@ -44,7 +44,8 @@ import { StageBarsCard } from "@/components/application/charts/stage-bars-card";
 import { RadialChartCard } from "@/components/application/charts/radial-chart-card";
 import { AreaChartCard } from "@/components/application/charts/area-chart-card";
 import { ComboChartCard } from "@/components/application/charts/combo-chart-card";
-import { ContributionsCard } from "@/components/application/charts/contributions-card";
+import { Avatar } from "@/components/base/avatar/avatar";
+import { Badge } from "@/components/base/badges/badge";
 import { Calendar } from "@/components/application/pro/calendar";
 import { AuthCard } from "@/components/application/auth/auth-card";
 import {
@@ -54,7 +55,7 @@ import {
   MeetingSchedulePreview,
   SidebarPreview,
 } from "@/components/application/docs/free-landing-previews";
-import { AiImageGenerationTemplate } from "@/app/templates/ai-image-generation/page";
+import { AiImageGenerationTemplate, GenerationResult } from "@/app/templates/ai-image-generation/page";
 import MultiAgentChatTemplatePage from "@/app/templates/multi-agent-chat/page";
 import AiChatTemplatePage from "@/app/templates/ai-chat/page";
 import ProjectBoardTemplatePage from "@/app/templates/project-board/page";
@@ -107,6 +108,66 @@ function NpmChip({ locale }: { locale: SiteLocale }) {
   );
 }
 
+/**
+ * Contributor profile showcase preview — replica of boardui.com's
+ * ContributorProfilePreview: a skeleton placeholder with a scaled-down
+ * profile card floating at the top-right (cover, avatar, name, handle,
+ * PRO badge, $7,462 +14.8%, Message / Open full profile). The
+ * ContributionsCard heatmap that was rendered here before is a different
+ * card; the original shows the profile card.
+ */
+function ContributorProfilePreview() {
+  return (
+    <div className="relative h-full w-full">
+      <div aria-hidden className="absolute inset-0 flex flex-col gap-3 p-5">
+        <span className="h-3 w-24 rounded-full bg-background-tertiary-default" />
+        <span className="h-2.5 w-36 rounded-full bg-background-tertiary-default" />
+        <span className="mt-2 h-16 w-28 rounded-2xl bg-background-tertiary-default" />
+        <span className="h-2.5 w-20 rounded-full bg-background-tertiary-default" />
+      </div>
+      <div aria-hidden className="absolute inset-0 bg-black/5 dark:bg-black/30" />
+      <div className="absolute end-3 top-3 flex h-[346px] w-[320px] origin-top-right scale-50 flex-col gap-2 rounded-3xl border border-separator-border bg-background-full py-4 shadow-xs">
+        <p className="px-4 text-headline-medium text-text-primary">Contributor</p>
+        <div className="flex flex-1 flex-col gap-3 px-4">
+          <div className="relative -mx-2 mb-6">
+            <div className="h-[72px] overflow-hidden rounded-2xl bg-background-tertiary-default">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/templates/ai-profile-cover.png" alt="" className="size-full object-cover object-[50%_45%]" />
+            </div>
+            <Avatar
+              size="lg"
+              color="neutral"
+              initials="M"
+              className="absolute start-2 -bottom-6 size-12 text-title-3-medium ring-4 ring-background-full"
+            />
+          </div>
+          <div className="flex flex-col gap-0.5">
+            <p className="text-headline-medium text-text-primary">Mertcan Esmergül</p>
+            <div className="flex items-center gap-1.5">
+              <span className="text-body-regular text-text-secondary">@sitenley</span>
+              <Badge color="neutral">PRO</Badge>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <p className="text-title-2-medium text-text-primary tabular-nums">$7,462</p>
+            <span className="inline-flex items-center justify-center rounded-md bg-status-purple-background px-1.5 py-0.5 text-body-medium whitespace-nowrap text-status-purple-text">
+              +14.8%
+            </span>
+          </div>
+        </div>
+        <div className="flex flex-row justify-end gap-2 px-4">
+          <Button variant="secondary" size="medium">
+            Message
+          </Button>
+          <Button variant="primary" size="medium">
+            Open full profile
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** Live preview for one showcase card, by component href. */
 function ShowcasePreview({ href }: { href: string }) {
   const slug = href.split("/").pop() ?? "";
@@ -124,7 +185,7 @@ function ShowcasePreview({ href }: { href: string }) {
     case "sidebar":
       return <SidebarPreview />;
     case "ai-profile":
-      return <ContributionsCard />;
+      return <ContributorProfilePreview />;
     case "agent-progress":
       return <AgentProgress />;
     case "composer-loader":
@@ -140,9 +201,14 @@ function ShowcasePreview({ href }: { href: string }) {
     case "agent-thinking":
       return <AgentThinkingPreview />;
     case "ai-image-generation":
+      // The original's ImageLoaderPreview is the generation loader itself
+      // ("Generating image" + split-flap countdown, then the revealed
+      // image) — not the whole template, whose sidebar filled this card.
       return (
-        <div className="pointer-events-none h-[420px] origin-top scale-[0.55] sm:scale-75 xl:scale-[0.55]">
-          <AiImageGenerationTemplate />
+        <div className="flex h-full items-center justify-center">
+          <div className="origin-center scale-[0.55]">
+            <GenerationResult messageId="showcase-image-generation" />
+          </div>
         </div>
       );
     case "calendar":
@@ -189,7 +255,7 @@ function ShowcaseSection({ locale, showcase }: { locale: SiteLocale; showcase: H
           </ButtonLink>
         </div>
       </div>
-      <div className="mt-10 grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-[repeat(4,304px)]">
+      <div className="mt-10 grid w-full grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-[repeat(4,304px)]">
         {showcase.map((item) => (
           <article
             key={item.name}
@@ -467,19 +533,23 @@ function TemplatesSection({
 /** Live preview for one chart card, by component href. */
 function ChartPreview({ href }: { href: string }) {
   const slug = href.split("#")[0].split("/").pop() ?? "";
+  // The "#variants" cards show the variant their blurb names: the Radar
+  // comparison opens on the outline-only "lines" variant and the
+  // Speedometer on the stacked half gauge — as on boardui.com's homepage.
+  const showVariant = href.includes("#variants");
   switch (slug) {
     case "funnel-chart-card":
       return <FunnelChartCard />;
     case "earnings-chart-card":
       return <EarningsChartCard />;
     case "radar-chart-card":
-      return <RadarChartCard />;
+      return <RadarChartCard initialVariant={showVariant ? "lines" : "filled"} />;
     case "sankey-chart-card":
       return <SankeyChartCard />;
     case "stage-bars-card":
       return <StageBarsCard />;
     case "radial-chart-card":
-      return <RadialChartCard />;
+      return <RadialChartCard initialVariant={showVariant ? "half" : "rings"} />;
     case "area-chart-card":
       return <AreaChartCard />;
     case "combo-chart-card":
@@ -507,7 +577,7 @@ function ChartsSection({ locale, charts }: { locale: SiteLocale; charts: HomeDat
           {homeString("Browse all charts", locale)}
         </ButtonLink>
       </div>
-      <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <div className="mt-10 grid w-full grid-cols-1 gap-5 sm:grid-cols-2">
         {charts.map((chart) => (
           <article
             key={chart.name}

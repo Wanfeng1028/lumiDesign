@@ -33,8 +33,19 @@ const VARIANT_COPY: Record<Variant, string> = {
   half: "Stacked half gauge — capacity used",
 };
 
-export function RadialChartCard({ className }: { className?: string }) {
-  const [variant, setVariant] = useState<Variant>("rings");
+export function RadialChartCard({
+  className,
+  initialVariant = "rings",
+}: {
+  className?: string;
+  /**
+   * Which variant the card opens on. The homepage "Speedometer" card
+   * opens on "half" (the stacked half gauge); everywhere else opens on
+   * "rings". The user can switch variants from the segmented control.
+   */
+  initialVariant?: Variant;
+}) {
+  const [variant, setVariant] = useState<Variant>(initialVariant);
   const [hover, setHover] = useState<string | null>(null);
 
   const isGauge = variant === "gauge" || variant === "half";

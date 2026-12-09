@@ -558,7 +558,7 @@ export default function AiImageGenerationTemplatePage() {
 /* countdown, the 132% reveal and the 2200ms toast all match D.        */
 /* ------------------------------------------------------------------ */
 
-function GenerationResult({ messageId, onGenerated }: { messageId: string; onGenerated?: (id: string) => void }) {
+export function GenerationResult({ messageId, onGenerated }: { messageId: string; onGenerated?: (id: string) => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const onGeneratedRef = useRef(onGenerated);
   const [generated, setGenerated] = useState(false);

@@ -37,8 +37,19 @@ type SeriesKey = (typeof SERIES)[number]["key"];
 
 const avg = (key: SeriesKey) => Math.round(DATA.reduce((s, d) => s + d[key], 0) / DATA.length);
 
-export function RadarChartCard({ className }: { className?: string }) {
-  const [variant, setVariant] = useState<Variant>("filled");
+export function RadarChartCard({
+  className,
+  initialVariant = "filled",
+}: {
+  className?: string;
+  /**
+   * Which variant the card opens on. The homepage "Radar comparison"
+   * card opens on "lines" (outline-only); everywhere else opens on
+   * "filled". The user can switch variants from the segmented control.
+   */
+  initialVariant?: Variant;
+}) {
+  const [variant, setVariant] = useState<Variant>(initialVariant);
   const [hoverSeries, setHoverSeries] = useState<SeriesKey | null>(null);
   const [isolated, setIsolated] = useState<SeriesKey | null>(null);
 

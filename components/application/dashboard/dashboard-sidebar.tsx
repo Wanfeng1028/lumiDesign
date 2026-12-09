@@ -226,6 +226,7 @@ export function DashboardSidebar({
   onClose,
   fluid = false,
   showThemeToggle = true,
+  showSearch = true,
   selected = "home",
   items = DASHBOARD_NAV,
   flat = false,
@@ -242,6 +243,10 @@ export function DashboardSidebar({
   fluid?: boolean;
   /** Hide the app-level theme control when the sidebar is used as marketing artwork. */
   showThemeToggle?: boolean;
+  /** Hide the Quick Search row (the homepage collage shows the original's
+   * sidebar artwork: workspace switcher straight into the nav rows, no
+   * search row). The filter state stays live but unused when hidden. */
+  showSearch?: boolean;
   /** Which nav item shows the selected (filled blue) state. */
   selected?: DashboardNavKey;
   /** Primary navigation rows. The Pro dashboard's set unless a screen brings its own. */
@@ -454,7 +459,7 @@ export function DashboardSidebar({
 
         <div className="flex w-full flex-col gap-3">
           {/* Quick search */}
-          {!flat && (searchActive && !collapsed ? (
+          {!flat && showSearch && (searchActive && !collapsed ? (
             <div
               ref={searchFieldRef}
               className="flex w-full items-center gap-2 rounded-full bg-background-tertiary-default py-2 pe-2.5 ps-2 ring-2 ring-inset ring-border-button-active transition-[background-color,box-shadow] duration-[var(--input-transition-ms)] ease"

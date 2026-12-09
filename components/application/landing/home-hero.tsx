@@ -139,12 +139,14 @@ export function HomeHero({ locale = "en" }: { locale?: SiteLocale }) {
       <div
         aria-hidden
         style={{ "--hero-shader-height": "1060px" } as CSSProperties}
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[420px] overflow-hidden select-none sm:h-[620px] lg:h-[var(--hero-shader-height)]"
+        className="HVC83G_field pointer-events-none absolute inset-x-0 top-0 z-0 h-[420px] overflow-hidden select-none sm:h-[620px] lg:h-[var(--hero-shader-height)]"
       >
         <HeroRays config={rays} paused={reduceMotion} priority className="absolute inset-0 size-full" />
+        <div aria-hidden className="HVC83G_poster" />
       </div>
 
-      <div className="relative z-10 mx-auto flex max-w-[820px] flex-col items-start px-6 pt-12 text-start sm:items-center sm:pt-16 sm:text-center">
+      <div className="relative z-10 flex flex-col">
+      <div className="relative mx-auto flex max-w-[820px] flex-col items-start px-6 pt-12 text-start sm:items-center sm:pt-16 sm:text-center">
         <Glass rounded="rounded-full">
           <Link
             href="#pricing"
@@ -230,6 +232,7 @@ export function HomeHero({ locale = "en" }: { locale?: SiteLocale }) {
         <HomeMarquee />
       </div>
       <HomeCollage />
+      </div>
     </section>
   );
 }

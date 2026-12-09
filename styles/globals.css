@@ -66,6 +66,34 @@
   }
 }
 
+/* Hero ray field poster, verbatim from boardui.com's CSS bundle
+ * (2026-12-09): a static render of the rays that covers the canvas
+ * until the WebGL shader reports ready, so the hero never flashes
+ * blank. Light and dark renders live in public/landing/. */
+.HVC83G_poster {
+  z-index: 1;
+  background-color: var(--color-background-full);
+  background-image: url(/landing/hero-rays-light.webp);
+  background-size: 100% 100%;
+  transition: opacity 0.18s ease-out;
+  position: absolute;
+  inset: 0;
+}
+
+.dark .HVC83G_poster {
+  background-image: url(/landing/hero-rays-dark.webp);
+}
+
+.HVC83G_field > canvas[data-ready] + .HVC83G_poster {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .HVC83G_poster {
+    transition: none;
+  }
+}
+
 ::view-transition-old(root) {
   z-index: 1;
 }

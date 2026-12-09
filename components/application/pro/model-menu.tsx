@@ -60,6 +60,80 @@ export function useMenuState() {
   return { open, setOpen, triggerRef, popoverRef, onOpenChange };
 }
 
+/**
+ * The model list + effort slider on its own, without the trigger button
+ * and popover. The homepage collage renders this panel statically
+ * (verbatim from boardui.com: a 266px card, always visible), while
+ * `ModelMenu` below wraps the same panel in the trigger + popover the
+ * ai-image-generation template uses.
+ */
+export function ModelMenuPanel({
+  models,
+  model,
+  onModelChange,
+  effort,
+  onEffortChange,
+}: {
+  /** Model names listed in the menu (the template page passes MODELS). */
+  models: string[];
+  model: string;
+  onModelChange: (m: string) => void;
+  effort: number;
+  onEffortChange: (e: number) => void;
+}) {
+  return (
+    <div className="flex flex-col">
+      <div className="flex w-full flex-col gap-1.5 pt-1">
+        <span className="ps-2 text-body-medium text-text-secondary">Models</span>
+        <div className="flex w-full flex-col gap-1" role="radiogroup" aria-label="Model">
+          {models.map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="radio"
+              aria-checked={m === model}
+              onClick={() => onModelChange(m)}
+              className={cx(
+                "flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-2lg p-2 outline-none transition-colors",
+                m === model
+                  ? "bg-background-primary-hover"
+                  : "hover:bg-background-primary-hover focus-visible:bg-background-primary-hover",
+              )}
+            >
+              <span className="truncate text-body-medium whitespace-nowrap text-text-primary">{m}</span>
+              <RadioDot selected={m === model} />
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="-mx-2.5 mt-[7px] mb-3 h-px bg-border-button-default" />
+      <div className="flex w-full flex-col">
+        <span className="ps-2 text-body-medium text-text-secondary">
+          Effort{" "}
+          <motion.span
+            key={EFFORT_LEVELS[effort]}
+            initial={{ opacity: 0, filter: "blur(4px)" }}
+            animate={{ opacity: 1, filter: "blur(0px)" }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            className="inline-block text-text-primary"
+          >
+            {EFFORT_LEVELS[effort]}
+          </motion.span>
+        </span>
+        <div className="flex w-full flex-col gap-1">
+          <div className="flex w-full items-center justify-between px-2 pt-2 pb-[3px]">
+            <span className="text-body-2-medium whitespace-nowrap text-text-secondary">Faster</span>
+            <span className="text-body-2-medium whitespace-nowrap text-text-secondary">Smarter</span>
+          </div>
+          <div className="w-full px-2 pb-2">
+            <EffortSlider value={effort} onChange={onEffortChange} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function ModelMenu({
   models,
   model,
@@ -94,58 +168,16 @@ export function ModelMenu({
       </Pressable>
       <AriaPopover ref={popoverRef} isNonModal placement="top start" offset={8} className={MENU_POPOVER_CLASS}>
         <AriaDialog aria-label="Model settings" className="flex flex-col outline-none">
-          <div className="flex flex-col">
-            <div className="flex w-full flex-col gap-1.5 pt-1">
-              <span className="ps-2 text-body-medium text-text-secondary">Models</span>
-              <div className="flex w-full flex-col gap-1" role="radiogroup" aria-label="Model">
-                {models.map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    role="radio"
-                    aria-checked={m === model}
-                    onClick={() => {
-                      onModelChange(m);
-                      setOpen(false);
-                    }}
-                    className={cx(
-                      "flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-2lg p-2 outline-none transition-colors",
-                      m === model
-                        ? "bg-background-primary-hover"
-                        : "hover:bg-background-primary-hover focus-visible:bg-background-primary-hover",
-                    )}
-                  >
-                    <span className="truncate text-body-medium whitespace-nowrap text-text-primary">{m}</span>
-                    <RadioDot selected={m === model} />
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="-mx-2.5 mt-[7px] mb-3 h-px bg-border-button-default" />
-            <div className="flex w-full flex-col">
-              <span className="ps-2 text-body-medium text-text-secondary">
-                Effort{" "}
-                <motion.span
-                  key={EFFORT_LEVELS[effort]}
-                  initial={{ opacity: 0, filter: "blur(4px)" }}
-                  animate={{ opacity: 1, filter: "blur(0px)" }}
-                  transition={{ duration: 0.35, ease: "easeOut" }}
-                  className="inline-block text-text-primary"
-                >
-                  {EFFORT_LEVELS[effort]}
-                </motion.span>
-              </span>
-              <div className="flex w-full flex-col gap-1">
-                <div className="flex w-full items-center justify-between px-2 pt-2 pb-[3px]">
-                  <span className="text-body-2-medium whitespace-nowrap text-text-secondary">Faster</span>
-                  <span className="text-body-2-medium whitespace-nowrap text-text-secondary">Smarter</span>
-                </div>
-                <div className="w-full px-2 pb-2">
-                  <EffortSlider value={effort} onChange={onEffortChange} />
-                </div>
-              </div>
-            </div>
-          </div>
+          <ModelMenuPanel
+            models={models}
+            model={model}
+            onModelChange={(m) => {
+              onModelChange(m);
+              setOpen(false);
+            }}
+            effort={effort}
+            onEffortChange={onEffortChange}
+          />
         </AriaDialog>
       </AriaPopover>
     </AriaDialogTrigger>

@@ -2774,18 +2774,25 @@ function seedMessages(agent: Agent): ChatMsg[] {
   ];
 }
 
-export default function MultiAgentChatTemplatePage() {
+export default function MultiAgentChatTemplatePage({ embedded = false }: { embedded?: boolean } = {}) {
   /* REPLICA NOTE: the roster is state, not the module const — the editor
      saves name/avatar/description here (live, no Save button), so every
      change is visible in the sidebar and the chat header immediately.
      Nothing is persisted beyond the session (the original template is a
      demo the same way). Default state matches the original (measured
      live): the landing conversation is selected, the editor is open for
-     the Security agent, and there is no group chat yet. */
+     the Security agent, and there is no group chat yet.
+     `embedded` is the homepage preview: the original's preview renders
+     the template with the editor closed and no Pro banner (verified on
+     boardui.com at 1440 and 390 — neither the "Security agent" panel
+     nor the "This template is part of Pro" toast appears there), and
+     both are `fixed`, so they would escape the preview's
+     `overflow-hidden` frame and float over the page. The standalone
+     /templates/multi-agent-chat route is unaffected. */
   const [agents, setAgents] = useState<Agent[]>(AGENTS);
   const [groups, setGroups] = useState<GroupChat[]>([]);
   const [selectedId, setSelectedId] = useState("landing");
-  const [editorOpen, setEditorOpen] = useState(true);
+  const [editorOpen, setEditorOpen] = useState(!embedded);
   const [editorAgentId, setEditorAgentId] = useState("security");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [proDismissed, setProDismissed] = useState(false);
@@ -3032,7 +3039,7 @@ export default function MultiAgentChatTemplatePage() {
         planArtSrc="/templates/settings-plan-art.png"
         marketplace={<MarketplacePane onClose={() => setSettingsOpen(false)} />}
       />
-      {!proDismissed && <ProBanner onDismiss={() => setProDismissed(true)} />}
+      {!embedded && !proDismissed && <ProBanner onDismiss={() => setProDismissed(true)} />}
     </div>
   );
 }

@@ -118,6 +118,8 @@ export type Tier = {
   ctaIcon: RemixiconComponentType;
   href: string;
   featured?: boolean;
+  /** The Unlimited tier's interactive seat selector (5–100 seats, dynamic price). */
+  hasSeatSelector?: boolean;
   features: string[];
 };
 
@@ -155,7 +157,7 @@ export const FEATURE_ICONS: Record<string, RemixiconComponentType | "pro-mark"> 
  * Pricing tiers, same copy as /pricing. Prices are the original's own
  * (homepage SSR HTML, 2026-11-08): Starter Free, 1 Year €179 struck
  * through to €149, Lifetime €249 to €199 with the "€49
- * launch discount" badge, Unlimited €349. One in-site adaptation,
+ * launch discount" badge, Unlimited €349 at 5 seats. One in-site adaptation,
  * reported: the original's Pro CTAs go to /api/checkout/* (no checkout
  * exists in this replica), so they point at /pro-components like the
  * /pricing page does; Starter's "Install now" keeps the original's
@@ -169,7 +171,7 @@ export const TIERS: Tier[] = [
     price: "Free",
     priceNote: "all the basics",
     priceSubnote: "no card required",
-    cta: "Install now",
+    cta: "Install now for free",
     ctaIcon: RiArrowDownCircleLine,
     href: "/installation",
     features: [
@@ -221,7 +223,7 @@ export const TIERS: Tier[] = [
     price: "€199",
     priceWas: "€249",
     priceNote: "all in Pro",
-    priceSubnote: "yours forever",
+    priceSubnote: "paid once",
     cta: "Buy and install now",
     ctaIcon: RiArrowRightDownBoxFill,
     href: "/pro-components",
@@ -247,10 +249,11 @@ export const TIERS: Tier[] = [
     titleIcon: RiRocketLine,
     price: "€349",
     priceNote: "all in Pro",
-    priceSubnote: "yours forever",
+    priceSubnote: "paid once",
     cta: "Buy and install now",
     ctaIcon: RiArrowRightDownBoxFill,
     href: "/pro-components",
+    hasSeatSelector: true,
     features: [
       "5-user license",
       "Use it in unlimited projects",
@@ -352,23 +355,19 @@ export const FAQ_ITEMS: FaqItem[] = [
   { question: "What is the difference between Starter and Pro?", answer: "Starter is free and covers the fundamentals: the base components, basic blocks and templates, design tokens and dark mode variables. Pro adds the full component set, every Pro block and template, and the complete icon library." },
   { question: "How do I install a component?", answer: "Through the CLI. Running npx boardui add button copies that component's source straight into your project, along with anything it depends on. There is no runtime package to install and nothing to keep in sync." },
   { question: "Do I own the code?", answer: "Yes. Because the CLI copies real source files into your repository rather than linking a dependency, the components are yours to read, edit and refactor. You are never blocked waiting on us to expose a prop." },
-  { question: "Can I use it in client and commercial projects?", answer: "Yes, in unlimited projects. 1 Year of Updates and Lifetime Access cover a single developer; Unlimited for Startups covers five. What you build with it is yours, including the work you ship for clients." },
+  { question: "Can I use it in client and commercial projects?", answer: "Yes, in unlimited projects. 1 Year of Updates and Lifetime Access cover a single developer; Unlimited for Startups covers your team, from 5 to 100 developers. What you build with it is yours, including the work you ship for clients." },
+  /**
+   * The sixth FAQ question on boardui.com's homepage, verbatim from the
+   * original (js/118nn0v216lew.js, 2026-12-10). The order matches the
+   * original's: one-time payment, Starter vs Pro, install, own the code,
+   * client/commercial, team licenses, 1 Year vs Lifetime, refunds,
+   * built on, dark mode.
+   */
+  { question: "How do team licenses work?", answer: "Unlimited for Startups covers 5 to 100 developers on one license key, and the more seats you choose, the less each one costs, down to 40% off at 100. Every developer who installs or edits BoardUI source needs a seat; designers, testers, managers and clients do not. Each seat can be signed in on three computers at once. When your team grows, we invoice only the difference, and a leaver's seat can pass to their replacement. To add seats, or for more than 100, write to us at hi@boardui.com." },
   { question: "What is the difference between 1 Year of Updates and Lifetime Access?", answer: "Both unlock every Pro component, block, token and template, and whatever you install is yours to keep forever. 1 Year of Updates includes new Pro components and updates for one year from purchase; Lifetime Access includes them for life. With the one-year plan, you can keep using and editing the code you installed in existing and new projects after that year ends. Only access to new Pro components and updates ends." },
   { question: "Do you offer refunds?", answer: "No. Buying Pro hands you the full source immediately, so there is nothing to return once it is on your machine, which is why source is normally sold final. Everything the paid tiers build on is free to try first, so you can see the code and the conventions before you pay. If something is broken or not as described, tell us on Discord and we will put it right." },
   { question: "What is BoardUI built on?", answer: "React and Tailwind CSS, with interactive components built on React Aria for keyboard and screen-reader behaviour. Everything is typed, and the design tokens are plain CSS variables you can retheme." },
   { question: "Does it support dark mode?", answer: "Out of the box. Components reference semantic tokens rather than fixed colours, so a single theme class flips the whole system, including anything you build on top of it with the same tokens." },
-  /**
-   * The tenth FAQ question on boardui.com's homepage. Its answer is NOT
-   * in the homepage SSR HTML, JS chunks or RSC payload (the accordion
-   * panels render empty until opened), so it is sourced from the
-   * original's own /license page ("Seats and teams", 2026-12-09):
-   * "1 Year of Updates and Lifetime Access each cover one developer. If
-   * a second person on your team needs to install or edit BoardUI source,
-   * that person needs a licence. Unlimited for Startups covers up to five
-   * developers in one organisation, or the larger number of seats you
-   * chose at checkout."
-   */
-  { question: "How do team licenses work?", answer: "1 Year of Updates and Lifetime Access each cover one developer. If a second person on your team needs to install or edit BoardUI source, that person needs a licence. Unlimited for Startups covers up to five developers in one organisation, or the larger number of seats you chose at checkout." },
 ];
 
 export const DISCORD_URL = "https://discord.gg/azcHkw8T6F";

@@ -68,6 +68,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Script id="boardui-theme" strategy="beforeInteractive">
           {`(function(){try{var dark=localStorage.getItem("boardui:theme")==="dark";document.documentElement.classList.toggle("dark",dark)}catch(e){document.documentElement.classList.remove("dark")}})();`}
         </Script>
+        {/* Applies the stored accent before first paint, so a returning
+            visitor never sees the default blue flash. The stored value is
+            {selection, ramp}; the ramp writes straight onto <html>, the
+            same vars `applyAccentRamp` in theme/accent.ts writes. */}
+        <Script id="boardui-accent" strategy="beforeInteractive">
+          {`(function(){try{var s=JSON.parse(localStorage.getItem("boardui:accent")||"null");if(s&&s.ramp){var r=document.documentElement;for(var k in s.ramp){r.style.setProperty("--color-accent-"+k,s.ramp[k])}r.setAttribute("data-accent","")}}catch(e){}})();`}
+        </Script>
         <DirectionProvider locale="en-US">{children}</DirectionProvider>
       </body>
     </html>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Fragment, Suspense, useEffect, useState } from "react";
 import {
   RiArrowDownCircleLine,
   RiArrowRightLine,
@@ -18,7 +18,6 @@ import { Input } from "@/components/base/input/input";
 import {
   CHARTS,
   DISCORD_URL,
-  FEATURE_ICONS,
   MCP_CURSOR_LINK,
   MCP_VSCODE_LINK,
   SHOWCASE,
@@ -27,7 +26,7 @@ import {
 } from "./home-data";
 import { homeString, localizeHomeData, type HomeData } from "./home-locale";
 import type { SiteLocale } from "@/components/application/docs/site-language-config";
-import { ProLogoMark } from "./pro-logo-mark";
+import { PricingTierCard } from "./pricing-tier-card";
 import { TestimonialsSection } from "./testimonials";
 import { cx } from "@/utils/cx";
 import { ComposerAttachments } from "@/components/application/pro/composer-attachments";
@@ -270,7 +269,7 @@ function MultiAgentSection({ locale }: { locale: SiteLocale }) {
       <div className="mt-10 w-full rounded-[calc(var(--preview-radius,24px)+var(--preview-inset,6px)+1px)] border border-border-button-default bg-background-secondary-default p-1.5 sm:p-2">
         <div className="relative aspect-[390/700] w-full overflow-hidden rounded-3xl bg-background-primary-default sm:aspect-[768/800] lg:aspect-[1440/840]">
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            <MultiAgentChatTemplatePage />
+            <MultiAgentChatTemplatePage embedded />
           </div>
           <span aria-hidden className="absolute -top-[72px] left-4 w-24 rotate-6 sm:w-32">
             <span className="block h-24 rounded-full sm:h-32" style={{ backgroundColor: "hsl(157 37% 76%)" }} />
@@ -546,88 +545,9 @@ function PricingSection({ locale, tiers }: { locale: SiteLocale; tiers: HomeData
         )}
       />
       <div className="mt-10 grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {tiers.map((tier, tierIndex) => {
-          const TitleIcon = TIERS[tierIndex].titleIcon;
-          return (
-            <article
-              key={tier.name}
-              className={cx(
-                "flex flex-col gap-4 rounded-3xl border p-5 text-start",
-                tier.featured
-                  ? "border-accent-500 bg-background-secondary-default"
-                  : "border-border-button-default bg-background-primary-default",
-              )}
-            >
-              <div className="flex flex-col gap-1.5">
-                <TitleIcon className="mb-1.5 size-6 text-foreground-icon-primary" aria-hidden />
-                <h3 className="text-title-3-semibold text-text-primary">{tier.name}</h3>
-                {tier.badge ? (
-                  <p className="w-fit rounded-full bg-accent-500 px-2.5 py-0.5 text-caption-1-semibold text-white">
-                    {tier.badge}
-                  </p>
-                ) : null}
-                <p className="text-body-regular text-text-secondary">{tier.blurb}</p>
-              </div>
-              {/* Price row, as on the original: struck-through launch price,
-                  current price, and the two qualifier lines beside it. */}
-              <div className="flex items-center gap-3">
-                <span
-                  dir="ltr"
-                  className="flex shrink-0 items-baseline gap-1.5 whitespace-nowrap text-text-primary"
-                >
-                  {tier.priceWas ? (
-                    <span className="text-[24px] font-medium opacity-30 line-through">{tier.priceWas}</span>
-                  ) : null}
-                  <span className="text-[36px] font-semibold">{tier.price}</span>
-                </span>
-                <span className="flex min-w-0 flex-col text-[14px] leading-[20px] font-medium text-text-primary">
-                  <span className="opacity-60">{tier.priceNote}</span>
-                  <span className="opacity-35">{tier.priceSubnote}</span>
-                </span>
-              </div>
-              <ul className="flex flex-1 flex-col gap-2">
-                {tier.features.map((feature, featureIndex) => {
-                  const englishFeature = TIERS[tierIndex].features[featureIndex];
-                  const FeatureIcon = FEATURE_ICONS[englishFeature];
-                  return (
-                    <li key={feature} className="flex items-start gap-2 text-body-regular text-text-secondary">
-                      {FeatureIcon === "pro-mark" ? (
-                        <ProLogoMark scale={22 / 56} animated={false} className="mt-0.5" />
-                      ) : FeatureIcon ? (
-                        <FeatureIcon className="mt-0.5 size-4 shrink-0 text-foreground-icon-primary" aria-hidden />
-                      ) : (
-                        <RiCheckLine className="mt-0.5 size-4 shrink-0 text-foreground-icon-primary" aria-hidden />
-                      )}
-                      {englishFeature === "Discord access" ? (
-                        <span>
-                          {feature}{" "}
-                          <a
-                            href={DISCORD_URL}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-text-tertiary underline"
-                          >
-                            {homeString("Join now", locale)}
-                          </a>
-                        </span>
-                      ) : (
-                        <span>{feature}</span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-              <ButtonLink
-                href={tier.href}
-                variant={tier.featured ? "primary" : "secondary"}
-                size="medium"
-                leadingIcon={TIERS[tierIndex].ctaIcon}
-              >
-                {tier.cta}
-              </ButtonLink>
-            </article>
-          );
-        })}
+        {tiers.map((tier, tierIndex) => (
+          <PricingTierCard key={tier.name} tier={TIERS[tierIndex]} display={tier} locale={locale} />
+        ))}
       </div>
     </section>
   );
@@ -692,6 +612,32 @@ function GithubSection({ locale }: { locale: SiteLocale }) {
   );
 }
 
+/** FAQ answers are plain text except the install answer, whose command
+ * renders as a code chip on the original (js/118nn0v216lew.js):
+ * `rounded-md bg-background-secondary-default px-1.5
+ * dark:bg-background-primary-default py-0.5 font-mono text-[14px]
+ * text-text-primary`. */
+const FAQ_COMMAND = "npx boardui add button";
+
+function FaqAnswer({ answer }: { answer: string }) {
+  const parts = answer.split(FAQ_COMMAND);
+  if (parts.length === 1) return <>{answer}</>;
+  return (
+    <>
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          {part}
+          {i < parts.length - 1 ? (
+            <code className="rounded-md bg-background-secondary-default px-1.5 py-0.5 font-mono text-[14px] text-text-primary dark:bg-background-primary-default">
+              {FAQ_COMMAND}
+            </code>
+          ) : null}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
 function FaqSection({ locale, faqItems }: { locale: SiteLocale; faqItems: HomeData["faqItems"] }) {
   const [open, setOpen] = useState<number | null>(null);
   return (
@@ -728,7 +674,9 @@ function FaqSection({ locale, faqItems }: { locale: SiteLocale; faqItems: HomeDa
               </button>
               {expanded ? (
                 <div id={`home-faq-panel-${i}`} className="pb-5">
-                  <p className="text-body-regular text-text-secondary">{item.answer}</p>
+                  <p className="text-body-regular text-text-secondary">
+                    <FaqAnswer answer={item.answer} />
+                  </p>
                 </div>
               ) : null}
             </div>

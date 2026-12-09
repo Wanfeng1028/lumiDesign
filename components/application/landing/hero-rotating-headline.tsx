@@ -195,8 +195,8 @@ function DitherText({
           aria-hidden
           className="absolute inset-0 z-20 inline-flex hero-rotating-shimmer"
           initial={{ backgroundPosition: "200% 0%" }}
-          animate={{ backgroundPosition: ["200% 0%", "-100% 0%"] }}
-          transition={{ duration: 2.5, ease: "linear", repeat: Infinity }}
+          animate={{ backgroundPosition: ["200% 0%", "-200% 0%"] }}
+          transition={{ duration: 2.35, ease: "linear" }}
           style={{
             color: "transparent",
             backgroundImage:

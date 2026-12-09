@@ -2,8 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import {
+  RiArrowDownLine,
+  RiArrowUpLine,
+  RiCloseLine,
+  RiCornerDownLeftLine,
   RiGithubFill,
   RiSearchLine,
 } from "@remixicon/react";
@@ -94,7 +98,14 @@ export function Glass({ rounded, children, className }: { rounded: string; child
   );
 }
 
-type SearchItem = { href: string; label: string; section: string; isNew?: boolean; isPro?: boolean };
+type SearchItem = {
+  href: string;
+  label: string;
+  section: string;
+  isNew?: boolean;
+  isPro?: boolean;
+  icon?: ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
+};
 
 const SEARCH_ITEMS: SearchItem[] = [
   ...LIBRARY_NAV.flatMap((section) =>
@@ -120,10 +131,10 @@ export function QuickSearch({ variant, locale = "en" }: { variant: "pill" | "sid
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return SEARCH_ITEMS.slice(0, 10);
+    if (!q) return SEARCH_ITEMS;
     return SEARCH_ITEMS.filter(
       (item) => item.label.toLowerCase().includes(q) || item.href.toLowerCase().includes(q),
-    ).slice(0, 10);
+    );
   }, [query]);
 
   useEffect(() => {
@@ -191,84 +202,123 @@ export function QuickSearch({ variant, locale = "en" }: { variant: "pill" | "sid
       )}
 
       {open ? (
-        <div
-          className="fixed inset-0 z-[80] flex items-start justify-center bg-black/40 p-4 pt-[12vh]"
-          onClick={() => setOpen(false)}
-        >
+        <div className="fixed inset-x-0 top-0 z-[100] flex h-dvh items-start justify-center px-4 pt-[12vh]">
+          <div aria-hidden className="absolute inset-0 bg-black/20" onClick={() => setOpen(false)} />
           <div
             role="dialog"
             aria-label={chromeString("Quick Search", locale)}
-            className="w-full max-w-lg overflow-hidden rounded-3xl border border-border-button-default bg-background-primary-default shadow-lg"
-            onClick={(event) => event.stopPropagation()}
+            className="relative flex max-h-[min(520px,76vh)] w-full max-w-[520px] flex-col outline-none"
           >
-            <div className="flex items-center gap-2 border-b border-separator-border px-4 py-3">
-              <RiSearchLine className="size-5 shrink-0 text-foreground-icon-secondary" aria-hidden />
-              <input
-                ref={inputRef}
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  setActive(0);
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") {
-                    event.preventDefault();
-                    setOpen(false);
-                  } else if (event.key === "ArrowDown") {
-                    event.preventDefault();
-                    setActive((a) => Math.min(a + 1, results.length - 1));
-                  } else if (event.key === "ArrowUp") {
-                    event.preventDefault();
-                    setActive((a) => Math.max(a - 1, 0));
-                  } else if (event.key === "Enter" && results[active]) {
-                    event.preventDefault();
-                    go(results[active].href);
-                  }
-                }}
-                placeholder={chromeString("Search components, docs, templates…", locale)}
-                aria-label={chromeString("Search", locale)}
-                className="min-w-0 flex-1 bg-transparent text-body-medium text-text-primary outline-none placeholder:text-text-tertiary"
-              />
-              <Kbd>ESC</Kbd>
-            </div>
-            <ul className="max-h-[50vh] overflow-y-auto p-2">
-              {results.length === 0 ? (
-                <li className="px-3 py-4 text-body-regular text-text-tertiary">No results for “{query}”.</li>
-              ) : (
-                results.map((item, i) => (
-                  <li key={item.href}>
-                    <button
-                      type="button"
-                      onMouseEnter={() => setActive(i)}
-                      onClick={() => go(item.href)}
-                      className={cx(
-                        "flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-start",
-                        i === active ? "bg-background-secondary-default" : "",
-                      )}
-                    >
-                      <span className="flex min-w-0 items-center gap-2">
-                        <span className="truncate text-body-medium text-text-primary">{item.label}</span>
-                        {item.isNew ? (
-                          <span className="rounded-full bg-background-tertiary-default px-1.5 py-px text-caption-1-semibold text-text-secondary">
-                            New
-                          </span>
-                        ) : null}
-                        {item.isPro ? (
-                          <span className="rounded-full bg-background-tertiary-default px-1.5 py-px text-caption-1-semibold text-text-secondary">
-                            Pro
-                          </span>
-                        ) : null}
-                      </span>
-                      <span className="shrink-0 text-caption-1-regular text-text-tertiary">{item.section}</span>
-                    </button>
+            <div className="flex min-h-0 flex-1 flex-col overflow-clip rounded-2xl border border-border-button-default bg-background-primary-default shadow-sidebar outline-none [--color-kbd-background:var(--color-kbd-subtle-background)]">
+              <div
+                data-empty={query.trim() === "" || undefined}
+                className="group/search flex h-10 shrink-0 items-center gap-2.5 border-b border-separator-border ps-3.5 pe-2.5"
+              >
+                <RiSearchLine
+                  className="size-4 shrink-0 text-foreground-icon-secondary transition-colors duration-150 group-data-[empty]/search:text-foreground-icon-tertiary"
+                  aria-hidden
+                />
+                <input
+                  ref={inputRef}
+                  type="search"
+                  value={query}
+                  onChange={(event) => {
+                    setQuery(event.target.value);
+                    setActive(0);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") {
+                      event.preventDefault();
+                      setOpen(false);
+                    } else if (event.key === "ArrowDown") {
+                      event.preventDefault();
+                      setActive((a) => Math.min(a + 1, results.length - 1));
+                    } else if (event.key === "ArrowUp") {
+                      event.preventDefault();
+                      setActive((a) => Math.max(a - 1, 0));
+                    } else if (event.key === "Enter" && results[active]) {
+                      event.preventDefault();
+                      go(results[active].href);
+                    }
+                  }}
+                  placeholder={chromeString("Search components…", locale)}
+                  aria-label={chromeString("Search", locale)}
+                  className="min-w-0 flex-1 bg-transparent text-body-medium text-text-primary outline-none placeholder:text-text-tertiary [&::-webkit-search-cancel-button]:hidden"
+                />
+                <button
+                  type="button"
+                  aria-label={chromeString("Clear search", locale)}
+                  onClick={() => {
+                    setQuery("");
+                    setActive(0);
+                    inputRef.current?.focus();
+                  }}
+                  className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground-icon-tertiary outline-none transition-[opacity,scale,color] duration-150 ease-out hover:text-foreground-icon-secondary focus-visible:ring-2 focus-visible:ring-border-focus-ring group-data-[empty]/search:pointer-events-none group-data-[empty]/search:opacity-0 motion-safe:group-data-[empty]/search:scale-50"
+                >
+                  <RiCloseLine className="size-4" aria-hidden />
+                </button>
+              </div>
+              <ul className="relative flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain p-1.5 outline-none [scrollbar-width:thin]">
+                {results.length === 0 ? (
+                  <li className="flex min-h-28 flex-col items-center justify-center gap-1 px-4 text-center">
+                    <p className="text-body-medium text-text-primary">No components found</p>
+                    <p className="text-body-regular text-text-tertiary">Try a name, category, or use case like AI or chat.</p>
                   </li>
-                ))
-              )}
-            </ul>
-            <p className="border-t border-separator-border px-4 py-2 text-caption-1-regular text-text-tertiary">
-              {results.length === 0 ? "0" : `${results.length}`} result{results.length === 1 ? "" : "s"}
-              {query.trim() ? "" : " — type to search all 106 library items"}
-            </p>
+                ) : (
+                  results.map((item, i) => {
+                    const Icon = item.icon;
+                    return (
+                      <li key={item.href}>
+                        <button
+                          type="button"
+                          onMouseEnter={() => setActive(i)}
+                          onClick={() => go(item.href)}
+                          className={cx(
+                            "flex w-full shrink-0 cursor-pointer items-center gap-2.5 rounded-2lg px-2 py-1.5 text-start outline-none",
+                            i === active ? "bg-dropdown-item-hover-background" : "",
+                          )}
+                        >
+                          <span className="flex min-w-0 flex-1 items-center gap-2.5">
+                            {Icon ? <Icon className="size-4 shrink-0 text-foreground-icon-secondary" aria-hidden /> : null}
+                            <span className="flex min-w-0 items-center gap-2 truncate text-body-medium text-text-primary">
+                              <span className="truncate">{item.label}</span>
+                              {item.isNew ? (
+                                <span className="inline-flex shrink-0 items-center rounded-sm bg-badge-new-background px-1 py-px text-[10px] leading-4 font-semibold tracking-wide text-badge-new-text uppercase transition-colors duration-150 ease">
+                                  New
+                                </span>
+                              ) : null}
+                              {item.isPro ? (
+                                <span className="inline-flex shrink-0 items-center rounded-sm bg-background-tertiary-default px-1 py-px text-[10px] leading-4 font-semibold tracking-wide text-text-secondary uppercase">
+                                  Pro
+                                </span>
+                              ) : null}
+                            </span>
+                          </span>
+                          <span className="shrink-0 text-body-2-regular text-text-tertiary">{item.section}</span>
+                        </button>
+                      </li>
+                    );
+                  })
+                )}
+              </ul>
+              <div className="flex h-9 shrink-0 items-center justify-between gap-3 border-t border-separator-border px-3.5 text-body-2-regular text-text-tertiary">
+                <span className="flex items-center gap-1.5">
+                  <Kbd aria-label="Arrow up">
+                    <RiArrowUpLine className="size-3" aria-hidden />
+                  </Kbd>
+                  <Kbd aria-label="Arrow down">
+                    <RiArrowDownLine className="size-3" aria-hidden />
+                  </Kbd>
+                  Navigate
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Kbd aria-label="Enter">
+                    <RiCornerDownLeftLine className="size-3" aria-hidden />
+                  </Kbd>
+                  Select
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       ) : null}

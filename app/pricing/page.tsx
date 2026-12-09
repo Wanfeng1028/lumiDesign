@@ -3,15 +3,14 @@
 import { useState } from "react";
 import {
   RiArrowRightLine,
-  RiCheckLine,
   RiSparklingLine,
 } from "@remixicon/react";
 
 import { ButtonLink } from "@/components/base/buttons/button";
 import { DocsLayout } from "@/components/application/docs/docs-layout";
-import { DISCORD_URL, FEATURE_ICONS, TIERS } from "@/components/application/landing/home-data";
-import { ProLogoMark } from "@/components/application/landing/pro-logo-mark";
+import { TIERS } from "@/components/application/landing/home-data";
 import { TestimonialsSection } from "@/components/application/landing/testimonials";
+import { PricingTierCard } from "@/components/application/landing/pricing-tier-card";
 
 import { Input } from "@/components/base/input/input";
 
@@ -211,78 +210,9 @@ export default function PricingPage() {
             blurb="Keep the code forever and use it in unlimited projects. Choose Pro updates for one year or forever. No subscription or auto-renewal."
           />
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
-            {TIERS.map((tier) => {
-              const TitleIcon = tier.titleIcon;
-              return (
-                <article
-                  key={tier.name}
-                  className={`flex flex-col gap-4 rounded-3xl border p-5 ${tier.featured ? "border-accent-500 bg-background-secondary-default" : "border-border-button-default bg-background-primary-default"}`}
-                >
-                  <div className="flex flex-col gap-1.5">
-                    <TitleIcon className="mb-1.5 size-6 text-foreground-icon-primary" aria-hidden />
-                    <h3 className="text-title-3-semibold text-text-primary">{tier.name}</h3>
-                    {tier.badge ? (
-                      <p className="w-fit rounded-full bg-accent-500 px-2.5 py-0.5 text-caption-1-semibold text-white">{tier.badge}</p>
-                    ) : null}
-                    <p className="text-body-regular text-text-secondary">{tier.blurb}</p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span
-                      dir="ltr"
-                      className="flex shrink-0 items-baseline gap-1.5 whitespace-nowrap text-text-primary"
-                    >
-                      {tier.priceWas ? (
-                        <span className="text-[24px] font-medium opacity-30 line-through">{tier.priceWas}</span>
-                      ) : null}
-                      <span className="text-[36px] font-semibold">{tier.price}</span>
-                    </span>
-                    <span className="flex min-w-0 flex-col text-[14px] leading-[20px] font-medium text-text-primary">
-                      <span className="opacity-60">{tier.priceNote}</span>
-                      <span className="opacity-35">{tier.priceSubnote}</span>
-                    </span>
-                  </div>
-                  <ul className="flex flex-1 flex-col gap-2">
-                    {tier.features.map((feature) => {
-                      const FeatureIcon = FEATURE_ICONS[feature];
-                      return (
-                        <li key={feature} className="flex items-start gap-2 text-body-regular text-text-secondary">
-                          {FeatureIcon === "pro-mark" ? (
-                            <ProLogoMark scale={22 / 56} animated={false} className="mt-0.5" />
-                          ) : FeatureIcon ? (
-                            <FeatureIcon className="mt-0.5 size-4 shrink-0 text-foreground-icon-primary" aria-hidden />
-                          ) : (
-                            <RiCheckLine className="mt-0.5 size-4 shrink-0 text-foreground-icon-primary" aria-hidden />
-                          )}
-                          {feature === "Discord access" ? (
-                            <span>
-                              Discord access{" "}
-                              <a
-                                href={DISCORD_URL}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="text-text-tertiary underline"
-                              >
-                                Join now
-                              </a>
-                            </span>
-                          ) : (
-                            <span>{feature}</span>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  <ButtonLink
-                    href={tier.href}
-                    variant={tier.featured ? "primary" : "secondary"}
-                    size="medium"
-                    leadingIcon={tier.ctaIcon}
-                  >
-                    {tier.cta}
-                  </ButtonLink>
-                </article>
-              );
-            })}
+            {TIERS.map((tier) => (
+              <PricingTierCard key={tier.name} tier={tier} display={tier} locale="en" />
+            ))}
           </div>
           <TestimonialsSection />
         </section>

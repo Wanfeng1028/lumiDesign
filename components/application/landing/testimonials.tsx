@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { RiLinkedinBoxFill, RiTwitterXFill } from "@remixicon/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { TESTIMONIALS } from "./home-data";
+import { LiquidGlassChip } from "@/components/application/liquid-glass/liquid-glass";
 import { cx } from "@/utils/cx";
 
 /**
@@ -17,8 +18,8 @@ import { cx } from "@/utils/cx";
  *
  * Rotation matches the original: advance after max(6.5s, 240ms per word),
  * paused while hovered, and off entirely under prefers-reduced-motion.
- * The pill here is a plain chip — the original's is a liquid-glass chip,
- * which this repo has no shared component for.
+ * The pill is the original's liquid-glass chip: `LiquidGlassChip`
+ * (`radius="full"`) with the original's inner text classes.
  */
 export function TestimonialsSection() {
   const [active, setActive] = useState(0);
@@ -43,9 +44,11 @@ export function TestimonialsSection() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <span className="mb-3 rounded-full bg-background-secondary-default px-3 py-1 text-body-2-medium whitespace-nowrap text-text-secondary">
-        Already used by startups and developers
-      </span>
+      <LiquidGlassChip radius="full" className="mb-3 rounded-full">
+        <span className="relative z-10 inline-flex items-center rounded-full px-3 py-1 text-body-2-medium whitespace-nowrap text-black/70 dark:text-white/80">
+          Already used by startups and developers
+        </span>
+      </LiquidGlassChip>
       <div className="relative flex w-full max-w-[620px] items-start justify-center overflow-hidden px-6 [mask-image:linear-gradient(to_right,transparent_0%,black_12%,black_88%,transparent_100%)]">
         <AnimatePresence mode="wait" initial={false}>
           <motion.figure

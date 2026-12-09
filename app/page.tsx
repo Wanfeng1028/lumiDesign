@@ -6,6 +6,7 @@ import { MarketingNav } from "@/components/application/marketing/marketing-nav";
 import { CanvasBanner } from "@/components/application/landing/canvas-banner";
 import { HomeHero } from "@/components/application/landing/home-hero";
 import { HomeSections } from "@/components/application/landing/home-sections";
+import { LandingAccentDock } from "@/components/application/landing/landing-accent-dock";
 
 /**
  * Home is the marketing landing page, as on boardui.com: the Canvas banner,
@@ -52,6 +53,7 @@ export default function Page() {
       <div className="mx-auto w-full max-w-[1276px] px-3 sm:px-6">
         <SiteFooter />
       </div>
+      <LandingAccentDock />
     </div>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useState, type CSSProperties, type FormEvent } from "react";
 import { parseDate } from "@internationalized/date";
+import { RiAddLine, RiEqualizer3Line, RiLockLine, RiMailLine } from "@remixicon/react";
 import { cx } from "@/utils/cx";
 
 import { Button } from "@/components/base/buttons/button";
@@ -10,13 +11,17 @@ import { Checkbox } from "@/components/base/checkbox/checkbox";
 import { Switch } from "@/components/base/switch/switch";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { Chip } from "@/components/base/badges/chip";
+import { Divider } from "@/components/base/divider/divider";
+import { Input } from "@/components/base/input/input";
+import { LinkButton } from "@/components/base/buttons/link-button";
 import { SegmentedControl, SegmentedControlItem } from "@/components/base/segmented-control/segmented-control";
 import { DateRangeCalendar } from "@/components/base/date-picker/date-calendar";
 import { FileUpload } from "@/components/base/file-upload/file-upload";
+import { SocialButton } from "@/components/base/social-button/social-button";
 import { DataTableExample } from "@/components/application/data-table/data-table";
-import { DashboardSidebar } from "@/components/application/dashboard/dashboard-sidebar";
-import { AuthCard } from "@/components/application/auth/auth-card";
-import { ModelMenu } from "@/components/application/pro/model-menu";
+import { DashboardSidebar, DASHBOARD_NAV } from "@/components/application/dashboard/dashboard-sidebar";
+import { AgentProgressPanel } from "@/components/application/pro/agent-progress";
+import { ModelMenuPanel } from "@/components/application/pro/model-menu";
 import { DASHBOARD_HEATMAP } from "./home-collage-data";
 
 /**
@@ -27,12 +32,23 @@ import { DASHBOARD_HEATMAP } from "./home-collage-data";
  * contributions (middle), sidebar + a 626×944 stack of seven small cards
  * (right). Each piece fades in with its --landing-reveal-delay.
  *
- * The "1 step left" checklist shows the settled state: the original's
- * SSR HTML says "5 steps left", but the four items check themselves on
- * mount and the visible state is "1 step left". The contributions
- * heatmap is the dashboard template's own 958-total data (see
- * home-collage-data.ts), not the ContributionsCard's 773-total mock.
+ * The pieces are the original's own components in the original's own
+ * states: the checklist is the animated AgentProgress panel (steps
+ * complete one at a time from "5 steps left"), the Models card is the
+ * ModelMenu panel rendered statically with Fable 5 selected, the Users
+ * card is a menu panel with "+ Add user" / "Manage" buttons, and the
+ * Welcome card is the centred sign-in card with the BoardUI mark.
+ * The contributions heatmap is the dashboard template's own 958-total
+ * data (see home-collage-data.ts), not the ContributionsCard's
+ * 773-total mock.
  */
+
+/** The collage sidebar shows the original's 9 primary rows: the replica's
+ * "全部模板" / "AI Chat" / "AI Image Generation" rows belong to the
+ * dashboard template pages, not to the homepage artwork. */
+const COLLAGE_SIDEBAR_ITEMS = DASHBOARD_NAV.filter(
+  (item) => item.key !== "all-templates" && item.key !== "ai-chat" && item.key !== "ai-image",
+);
 
 function Reveal({ delay, className, children }: { delay: string; className?: string; children: React.ReactNode }) {
   return (
@@ -63,66 +79,98 @@ function CollageCalendar() {
   );
 }
 
-/** "1 step left" checklist — the settled state (4 of 5 checked). */
-function CollageChecklist() {
-  const [checked, setChecked] = useState<boolean[]>([true, true, true, true, false]);
-  const items = [
-    "Read project files",
-    "Update and install light mode tokens",
-    "Implement dark mode tokens",
-    "Add reusable registered theme toggle",
-    "Run registry, lint and production build",
+/** "Users with access" — the original's menu panel: three member rows
+ * (buttons with hover states) over a divider and "+ Add user" / "Manage"
+ * buttons. Avatar colours are the members' own: Mertcan neutral, Steven
+ * lime, Lauren pink. */
+function CollageUsers() {
+  const users = [
+    { initials: "M", name: "Mertcan Esmergul", color: "neutral" as const },
+    { initials: "S", name: "Steven Raule", color: "lime" as const },
+    { initials: "L", name: "Lauren Proso", color: "pink" as const },
   ];
-  const left = items.length - checked.filter(Boolean).length;
   return (
-    <div className="relative w-[341px] max-w-full overflow-hidden rounded-2xl border border-border-button-default bg-background-primary-default p-4 shadow-xs">
-      <p className="text-body-medium text-text-primary">
-        {left} step{left === 1 ? "" : "s"} left
-      </p>
-      <div className="mt-3 flex flex-col gap-2.5">
-        {items.map((item, i) => (
-          <Checkbox
-            key={item}
-            isSelected={checked[i]}
-            onChange={(v) => setChecked((c) => c.map((x, j) => (j === i ? v : x)))}
-          >
-            <span className="text-body-regular text-text-primary">{item}</span>
-          </Checkbox>
-        ))}
+    <div className="flex w-[265px] flex-col rounded-[14px] border border-border-button-default bg-background-primary-default p-1 shadow-dropdown">
+      <div className="flex w-full flex-col gap-1 pt-1">
+        <span className="px-2 text-body-medium text-text-secondary">Users with access</span>
+        <div className="flex w-full flex-col gap-1">
+          {users.map((user) => (
+            <button
+              key={user.name}
+              type="button"
+              className="flex w-full cursor-pointer items-center gap-2 rounded-2lg px-2 py-1.5 text-start outline-none transition-colors hover:bg-background-primary-hover focus-visible:bg-background-primary-hover"
+            >
+              <Avatar size="xs" initials={user.initials} color={user.color} />
+              <span className="truncate text-body-medium text-text-primary">{user.name}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="-mx-1 my-1 h-px bg-border-button-default" />
+      <div className="flex w-full items-center gap-1.5 p-0.5">
+        <Button variant="secondary" size="small" leadingIcon={RiAddLine} className="flex-1">
+          Add user
+        </Button>
+        <Button variant="secondary" size="small" leadingIcon={RiEqualizer3Line} className="flex-1">
+          Manage
+        </Button>
       </div>
     </div>
   );
 }
 
-/** "Users with access" — three members + Add user + Manage. */
-function CollageUsers() {
-  const users = [
-    { initials: "M", name: "Mertcan Esmergul" },
-    { initials: "S", name: "Steven Raule" },
-    { initials: "L", name: "Lauren Proso" },
-  ];
+/** "Welcome back" — the original's centred sign-in card: BoardUI mark,
+ * "Sign in to your workspace", email / password fields with the
+ * member's placeholders, Remember me + Forgot password?, Sign in, an
+ * "or" divider and Continue with GitHub only. Composed from the same
+ * base components AuthCard itself uses; AuthCard's own defaults (its
+ * copy, three providers, "or continue with", footer link) are the
+ * dedicated sign-in page's, not this card's. */
+function CollageWelcome() {
+  const [remember, setRemember] = useState(true);
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+  };
   return (
-    <div className="flex w-[265px] flex-col gap-3 rounded-2xl border border-border-button-default bg-background-primary-default p-4 shadow-xs">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-body-medium text-text-primary">Users with access</p>
-        <button
-          type="button"
-          className="cursor-pointer text-body-medium text-text-secondary outline-none transition-colors hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-        >
-          Manage
-        </button>
+    <div className="flex w-full flex-col gap-5 rounded-3xl border border-border-button-default bg-background-primary-default p-4 shadow-xs dark:border-separator-border dark:bg-background-secondary-default">
+      <div className="flex flex-col items-center gap-2 pt-1">
+        <img alt="BoardUI" src="/brand/boardui_logo.png" width={32} height={32} className="size-8 shrink-0" />
+        <div className="flex flex-col items-center gap-0.5">
+          <span className="text-headline-semibold text-text-primary">Welcome back</span>
+          <span className="text-body-regular text-text-secondary">Sign in to your workspace</span>
+        </div>
       </div>
-      <div className="flex flex-col gap-2.5">
-        {users.map((user) => (
-          <div key={user.name} className="flex items-center gap-2.5">
-            <Avatar size="sm" initials={user.initials} />
-            <span className="text-body-regular text-text-primary">{user.name}</span>
-          </div>
-        ))}
-      </div>
-      <Button variant="secondary" size="small" className="w-fit">
-        Add user
-      </Button>
+      <form onSubmit={submit} className="flex flex-col gap-4">
+        <Input
+          name="email"
+          type="email"
+          label="Email"
+          placeholder="mertcan@boardui.com"
+          autoComplete="email"
+          leadingIcon={RiMailLine}
+        />
+        <Input
+          name="password"
+          type="password"
+          label="Password"
+          placeholder="••••••••"
+          autoComplete="current-password"
+          leadingIcon={RiLockLine}
+        />
+        <div className="flex items-center justify-between">
+          <Checkbox size="sm" isSelected={remember} onChange={setRemember}>
+            Remember me
+          </Checkbox>
+          <LinkButton href="#">Forgot password?</LinkButton>
+        </div>
+        <Button type="submit" className="w-full">
+          Sign in
+        </Button>
+      </form>
+      <Divider contentClassName="text-caption-1-medium text-text-tertiary">or</Divider>
+      <SocialButton brand="github" appearance="white" fullWidth>
+        Continue with GitHub
+      </SocialButton>
     </div>
   );
 }
@@ -240,11 +288,9 @@ function CollageContributions() {
 }
 
 export function HomeCollage() {
-  const [model, setModel] = useState("Composer 2.5");
+  const [model, setModel] = useState("Fable 5");
   const [effort, setEffort] = useState(1); // Medium
   const [dayPeriod, setDayPeriod] = useState("Day");
-  const [checked, setChecked] = useState(true);
-  const [switched, setSwitched] = useState(true);
 
   return (
     <div style={{ contentVisibility: "auto", containIntrinsicSize: "auto 960px" }}>
@@ -287,26 +333,33 @@ export function HomeCollage() {
             {/* Right column: sidebar + the 626×944 stack */}
             <div className="absolute flex items-start gap-5" style={{ left: "1086px", top: 0 }}>
               <Reveal delay="0.9s" className="h-[732px] shrink-0">
-                <DashboardSidebar showThemeToggle={false} className="h-full" />
+                <DashboardSidebar
+                  showThemeToggle={false}
+                  showSearch={false}
+                  className="h-full"
+                  items={COLLAGE_SIDEBAR_ITEMS}
+                />
               </Reveal>
               <div className="relative h-[944px] w-[626px] shrink-0">
                 <Reveal delay="0.1s" className="absolute top-[752px] -left-[246px] w-[341px] sm:top-0 sm:left-0">
-                  <CollageChecklist />
+                  <AgentProgressPanel />
                 </Reveal>
                 <Reveal delay="1.2s" className="absolute top-0 left-[361px]">
                   <CollageUsers />
                 </Reveal>
                 <Reveal delay="0.8s" className="absolute top-[257px] left-[286px] w-[340px]">
-                  <AuthCard mode="signin" />
+                  <CollageWelcome />
                 </Reveal>
                 <Reveal delay="1.1s" className="absolute top-[255px] left-0">
-                  <ModelMenu
-                    models={["Composer 2.5", "GPT-5.6 Sol", "Fable 5", "Sonnet 5"]}
-                    model={model}
-                    onModelChange={setModel}
-                    effort={effort}
-                    onEffortChange={setEffort}
-                  />
+                  <div className="w-[266px] rounded-[14px] border border-border-button-default bg-background-primary-default p-1 shadow-xs">
+                    <ModelMenuPanel
+                      models={["Composer 2.5", "GPT-5.6 Sol", "Fable 5", "Sonnet 5"]}
+                      model={model}
+                      onModelChange={setModel}
+                      effort={effort}
+                      onEffortChange={setEffort}
+                    />
+                  </div>
                 </Reveal>
                 <Reveal delay="0.3s" className="absolute top-[547px] left-0">
                   <ButtonGroup aria-label="Period">
@@ -322,10 +375,13 @@ export function HomeCollage() {
                   </ButtonGroup>
                 </Reveal>
                 <Reveal delay="0.6s" className="absolute top-[603px] left-0 flex items-center gap-2">
-                  <Checkbox isSelected={checked} onChange={setChecked} aria-label="Checkbox" />
+                  <Checkbox defaultSelected aria-label="Selected checkbox" />
+                  <Checkbox aria-label="Unselected checkbox" />
+                  <Checkbox isIndeterminate aria-label="Indeterminate checkbox" />
                 </Reveal>
                 <Reveal delay="0.2s" className="absolute top-[632px] -left-0.5 flex items-center gap-[7px]">
-                  <Switch isSelected={switched} onChange={setSwitched} aria-label="Switch" />
+                  <Switch size="sm" shape="pill" aria-label="Pill switch" />
+                  <Switch size="sm" shape="rectangle" aria-label="Rectangle switch" />
                 </Reveal>
               </div>
             </div>

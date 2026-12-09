@@ -3,9 +3,11 @@
  * (the replica's own rendering of the medical profile template — do not edit
  * the template page; this copy is the homepage marquee's source of truth).
  *
- * - STEP_WEEKS: the 7 day values are the replica author's invention summing
- *   to 31,600 (see the template file's own comment); the original's HTML
- *   only carries the 31,600 total.
+ * - STEP_WEEKS: the 7 day values are the replica author's approximate
+ *   invention summing to 31,600 (see the template file's own comment);
+ *   the original's HTML only carries the 31,600 total, so no single-day
+ *   value is verifiable from the source — treat the daily split as
+ *   approximate, the weekly total as exact.
  * - SLEEP_ROWS: 98 = 49/50 + 29/30 + 20/20.
  * - MINI_RINGS: [Move%, Exercise%, Running%] per day, Jan 1–Dec 31; Jan 1–
  *   Jul 10 carry data, later days are [0, 0, 0].

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { RiArrowLeftLine, RiArrowRightLine, RiDiscordFill, RiGithubFill, RiTwitterXFill } from "@remixicon/react";
 
 import { ButtonLink } from "@/components/base/buttons/button";
-import { LOCALES, chromeString, localizedHrefFor, sidebarLabel, type SiteLocale } from "@/components/application/docs/locale-chrome";
+import { chromeString, localizedHrefFor, sidebarLabel, type SiteLocale } from "@/components/application/docs/locale-chrome";
+import { SiteLanguageSwitch } from "@/components/application/docs/site-language-selector";
 
 /**
  * Shared tail for the two blog articles, mirroring boardui.com/blog/*:
@@ -61,7 +62,7 @@ export function ArticleCta() {
       <div className="flex flex-col gap-2">
         <p className="text-title-3-medium text-text-primary">Build dashboards and agentic interfaces with BoardUI</p>
         <p className="text-body-regular text-pretty text-text-secondary">
-          103 React and Tailwind CSS components, 19 chart cards and 10 Pro templates. Install them with one
+          105 React and Tailwind CSS components, 19 chart cards and 18 Pro templates. Install them with one
           command and own every line of the source.
         </p>
       </div>
@@ -151,7 +152,7 @@ const FOOTER_COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: "Select", href: "/components/select" },
       { label: "File Upload", href: "/components/file-upload" },
       { label: "Theme Toggle", href: "/components/theme-toggle" },
-      { label: "View all (103)", href: "/components" },
+      { label: "View all (105)", href: "/components" },
     ],
   },
   {
@@ -192,7 +193,7 @@ const FOOTER_COLUMNS: { title: string; links: FooterLink[] }[] = [
       { label: "Medical Profile", href: "/components/medical-profile" },
       { label: "AI Image Generation", href: "/components/ai-image-generation" },
       { label: "AI Profile", href: "/components/ai-profile" },
-      { label: "View all (10)", href: "/components#templates" },
+      { label: "View all (18)", href: "/templates" },
     ],
   },
   {
@@ -211,9 +212,13 @@ const FOOTER_COLUMNS: { title: string; links: FooterLink[] }[] = [
   {
     title: "Company",
     links: [
-      { label: "Pricing", href: "/pricing" },
+      { label: "Pricing", href: "/#pricing" },
       { label: "Install Pro", href: "/components/pro-installation" },
       { label: "Contact", href: "mailto:hi@boardui.com" },
+      // The original links these to /sign-up and /sign-in; this replica's
+      // auth pages live at /signup and /login, so the footer links there.
+      { label: "Create account", href: "/signup" },
+      { label: "Sign in", href: "/login" },
     ],
   },
 ];
@@ -256,11 +261,6 @@ export function SiteFooter({ locale = "en" }: { locale?: SiteLocale }) {
             className="relative inline-flex h-9 shrink-0 items-center justify-center gap-0.5 overflow-visible rounded-2lg border border-border-button-default bg-background-primary-default px-2 text-body-medium text-text-primary shadow-xs transition-[background-color,border-color,box-shadow,color] duration-150 ease outline-none select-none hover:bg-background-primary-hover hover:border-border-button-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-offset-2"
           >
             <RiGithubFill className="size-5 shrink-0" aria-hidden />
-            <span className="inline-flex items-center justify-center px-1 shrink-0">
-              <span dir="ltr" className="tabular-nums" aria-hidden="true">
-                1,084
-              </span>
-            </span>
           </a>
         </div>
         <ButtonLink
@@ -323,7 +323,7 @@ export function SiteFooter({ locale = "en" }: { locale?: SiteLocale }) {
         ))}
       </nav>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-separator-border pt-4">
-        <span className="text-body-regular text-text-secondary">{LOCALES[locale].label}</span>
+        <SiteLanguageSwitch compact={false} showIcon={false} />
         <p className="text-body-regular text-text-secondary">
           © 2026 Board UI · <span>{chromeString("Privacy", locale)}</span> ·{" "}
           <span>{chromeString("Terms", locale)}</span> · <span>{chromeString("License", locale)}</span>

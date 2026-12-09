@@ -30,11 +30,11 @@ export const metadata: Metadata = {
     default: "BoardUI - React Design System for Dashboards",
   },
   description:
-    "Build agentic products and data-rich dashboards with 103 React components (19 chart cards), 10 Pro templates, Tailwind CSS, and editable source code.",
+    "Build agentic products and data-rich dashboards with 105 React components (19 chart cards), 18 Pro templates, Tailwind CSS, and editable source code.",
   openGraph: {
     title: "BoardUI - React Design System for Dashboards",
     description:
-      "Build agentic products and data-rich dashboards with 103 React components (19 chart cards), 10 Pro templates, Tailwind CSS, and editable source code.",
+      "Build agentic products and data-rich dashboards with 105 React components (19 chart cards), 18 Pro templates, Tailwind CSS, and editable source code.",
     type: "website",
     images: [
       {
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "BoardUI - React Design System for Dashboards",
     description:
-      "Build agentic products and data-rich dashboards with 103 React components (19 chart cards), 10 Pro templates, Tailwind CSS, and editable source code.",
+      "Build agentic products and data-rich dashboards with 105 React components (19 chart cards), 18 Pro templates, Tailwind CSS, and editable source code.",
     images: ["/og_image.png"],
   },
 };

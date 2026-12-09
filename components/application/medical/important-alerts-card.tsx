@@ -33,7 +33,7 @@ import { cx } from "@/utils/cx";
 
 type IconComponent = ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
 
-type Alert = { icon: IconComponent; iconBg: string; title: string; description: string; date: { month: number; day: number } };
+export type Alert = { icon: IconComponent; iconBg: string; title: string; description: string; date: { month: number; day: number } };
 
 const ALERTS: Alert[] = [
   {
@@ -85,7 +85,59 @@ const ALERTS: Alert[] = [
  *  feed below only lists the most recent ones, not the full history. */
 const ALERTS_THIS_WEEK_COUNT = 12;
 
-export function ImportantAlertsCard({ className, locale = "en" }: { className?: string; locale?: SiteLocale } = {}) {
+/**
+ * The homepage marquee's alert feed is the July set (July 4/3/3/2, June
+ * 30/29, descriptions without the date suffixes), while the template
+ * page keeps the June set below. Pass `alerts` to override; the default
+ * is the template's own June feed.
+ */
+export const MARQUEE_ALERTS: Alert[] = [
+  {
+    icon: RiHeartPulseFill,
+    iconBg: "bg-rose-600",
+    title: "High Heart rate",
+    description:
+      "Your heart rate rose above 120 BPM while you seemed to be inactive for 10 minutes starting at 8:59 AM.",
+    date: { month: 6, day: 4 },
+  },
+  {
+    icon: RiAsterisk,
+    iconBg: "bg-amber-400",
+    title: "Medical ID",
+    description: "Your emergency contact and allergy information was updated in your Medical ID.",
+    date: { month: 6, day: 3 },
+  },
+  {
+    icon: RiTestTubeFill,
+    iconBg: "bg-emerald-500",
+    title: "Lab results ready",
+    description: "Your latest blood panel ordered by Dr. Mattheus Clarkson is back — cholesterol and glucose are within the normal range.",
+    date: { month: 6, day: 3 },
+  },
+  {
+    icon: RiCapsuleFill,
+    iconBg: "bg-blue-400",
+    title: "Medication reminder",
+    description: "You missed your 9:00 AM dose of Metoprolol. Take it as soon as possible unless your next dose is near.",
+    date: { month: 6, day: 2 },
+  },
+  {
+    icon: RiMoonClearFill,
+    iconBg: "bg-purple-400",
+    title: "Irregular sleep",
+    description: "Your bedtime shifted by more than 2 hours on 3 of the last 7 nights, which can affect your sleep score.",
+    date: { month: 5, day: 30 },
+  },
+  {
+    icon: RiLungsFill,
+    iconBg: "bg-teal-400",
+    title: "Low blood oxygen",
+    description: "Your blood oxygen dipped to 93% for a short period during sleep.",
+    date: { month: 5, day: 29 },
+  },
+];
+
+export function ImportantAlertsCard({ className, locale = "en", alerts = ALERTS }: { className?: string; locale?: SiteLocale; alerts?: Alert[] } = {}) {
   const localize = useTemplateCopy();
   const [scrolled, setScrolled] = useState(false);
 
@@ -118,7 +170,7 @@ export function ImportantAlertsCard({ className, locale = "en" }: { className?: 
           className="flex h-full w-full flex-col gap-2.5 overflow-y-auto overscroll-contain pb-2.5"
           onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
         >
-          {ALERTS.map((alert, index) => (
+          {alerts.map((alert, index) => (
             <div
               key={`${alert.title}-${index}`}
               className="relative flex w-full shrink-0 flex-col gap-2 rounded-2lg bg-background-inner-default p-2.5"

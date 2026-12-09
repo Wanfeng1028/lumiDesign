@@ -25,10 +25,69 @@ export function SiteLanguageSelector({
 }) {
   const pathname = usePathname();
   const locale = localeFromPathname(pathname ?? "/");
-  const config = LOCALES[locale];
   const audience = useSiteLanguageAudience();
 
   if (!audience) return null;
+
+  return (
+    <LanguageSwitch
+      compact={compact}
+      showIcon={showIcon}
+      className={className}
+      pathname={pathname ?? "/"}
+      locale={locale}
+    />
+  );
+}
+
+/**
+ * The same language switch without the audience gate: always visible,
+ * as on boardui.com's homepage, where the nav shows the "EN" pill and
+ * the footer shows the full language name for every visitor. The docs
+ * sidebar keeps the gated SiteLanguageSelector above.
+ */
+export function SiteLanguageSwitch({
+  compact = true,
+  showIcon = true,
+  className,
+  pathname: pathnameProp,
+  locale: localeProp,
+}: {
+  compact?: boolean;
+  showIcon?: boolean;
+  className?: string;
+  pathname?: string;
+  locale?: SiteLocale;
+}) {
+  const routerPathname = usePathname();
+  const pathname = pathnameProp ?? routerPathname ?? "/";
+  const locale = localeProp ?? localeFromPathname(pathname);
+
+  return (
+    <LanguageSwitch
+      compact={compact}
+      showIcon={showIcon}
+      className={className}
+      pathname={pathname}
+      locale={locale}
+    />
+  );
+}
+
+function LanguageSwitch({
+  compact = true,
+  showIcon = true,
+  className,
+  pathname,
+  locale,
+}: {
+  compact?: boolean;
+  showIcon?: boolean;
+  className?: string;
+  pathname: string;
+  locale: SiteLocale;
+}) {
+  const config = LOCALES[locale];
 
   return (
     <Select

@@ -4,10 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
-  RiDiscordFill,
   RiGithubFill,
   RiSearchLine,
-  RiTwitterXFill,
 } from "@remixicon/react";
 
 import { Kbd } from "@/components/base/kbd/kbd";
@@ -20,27 +18,30 @@ import {
   localizedHrefFor,
   type SiteLocale,
 } from "@/components/application/docs/locale-chrome";
+import { SiteLanguageSwitch } from "@/components/application/docs/site-language-selector";
 
 
 
 import { cx } from "@/utils/cx";
 
 /**
- * Marketing header + Quick Search, as on boardui.com/blog (curl 2026-11-08,
- * saved in ~/workspace/boardui-verify/orig4/blog.html).
+ * Marketing header + Quick Search, as on boardui.com (homepage, verified
+ * against the live site 2026-12-09 and the user's screenshot).
  *
  * Header: logo (32px) + BoardUI wordmark, nav Components / Templates / Docs /
- * Blog, Quick Search pill (xl and up), X / Discord / GitHub icon links,
- * Get Pro, theme control. Below lg the nav links hide, exactly as on the
- * original — at 390px the bar shows the logo, social icons, theme toggle
- * and Get Pro, with no horizontal scroll.
+ * Blog, Quick Search pill (xl and up), EN language switch, GitHub stars pill,
+ * Get Pro, Sign in, theme control. Below lg the nav links hide, exactly as on
+ * the original — at 390px the bar shows the logo, stars pill, Get Pro and
+ * theme toggle, with no horizontal scroll.
  *
- * Two deliberate in-site adaptations, both reported, not hidden:
+ * Deliberate in-site adaptations, all reported, not hidden:
  * - the original's Get Pro is a <button> opening a pricing dialog; this
  *   replica has a standalone /pricing page (kept by the user), so Get Pro
  *   links there instead.
  * - the original's Quick Search opens a search dialog; this one does too,
  *   over this site's own nav (106 library items + docs + blog + pricing).
+ * - the original's Sign in goes to /sign-in; this replica's login page
+ *   lives at /login, so Sign in links there.
  */
 
 const GLASS_STYLE = {
@@ -67,8 +68,8 @@ const GLASS_TINT_STYLE = {
   "--lg-rim-dim": "rgb(0 0 0 / 0.011000000000000001)",
 } as CSSProperties;
 
-/** Liquid-glass host span, as the original wraps its header controls. */
-function Glass({ rounded, children, className }: { rounded: string; children: ReactNode; className?: string }) {
+/** Liquid-glass host span, as the original wraps its header controls. Exported for the hero badge, which uses the same wrap. */
+export function Glass({ rounded, children, className }: { rounded: string; children: ReactNode; className?: string }) {
   return (
     <span className={cx("lg-host group relative", rounded, className)} style={GLASS_STYLE}>
       <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit]" style={GLASS_TINT_STYLE}>
@@ -290,36 +291,61 @@ export function GetProLink({ className, locale = "en" }: { className?: string; l
   );
 }
 
-function SocialLink({
-  href,
-  label,
-  children,
-  className,
-}: {
-  href: string;
-  label: string;
-  children: ReactNode;
-  className?: string;
-}) {
+/** GitHub stars pill, as on boardui.com's header: a light-blue pill with
+ * the GitHub mark and the live star count of BoardUI/boardui. Fetches the
+ * count from the public GitHub API; while loading (or on failure) it
+ * shows 1,524, the count observed on the original's homepage 2026-12-09. */
+export function GitHubStars({ locale = "en" }: { locale?: SiteLocale }) {
+  const [stars, setStars] = useState<number | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("https://api.github.com/repos/BoardUI/boardui")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data && typeof data.stargazers_count === "number") {
+          setStars(data.stargazers_count);
+        }
+      })
+      .catch(() => {
+        /* offline or rate-limited: keep the last observed count */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
-    <Glass rounded="rounded-2lg" className={cx("inline-flex", className)}>
-      <a
-        href={href}
-        target="_blank"
-        rel="noreferrer"
-        aria-label={label}
-        className="relative z-10 inline-flex size-8 shrink-0 items-center justify-center rounded-2lg border border-transparent bg-transparent text-black shadow-none transition-colors duration-150 ease outline-none hover:border-transparent hover:bg-transparent hover:text-black focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-offset-2 sm:size-9 dark:text-white dark:hover:text-white [&>svg]:size-5"
-      >
-        {children}
-      </a>
-    </Glass>
+    <a
+      href="https://github.com/BoardUI/boardui"
+      target="_blank"
+      rel="noreferrer"
+      aria-label={chromeString("BoardUI on GitHub", locale)}
+      className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-accent-100 px-2.5 text-body-medium text-accent-700 transition-colors duration-150 ease outline-none select-none hover:bg-accent-200 focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-offset-2"
+    >
+      <RiGithubFill className="size-5 shrink-0" aria-hidden />
+      <span dir="ltr" className="tabular-nums">
+        {(stars ?? 1524).toLocaleString("en-US")}
+      </span>
+    </a>
   );
 }
 
 /**
- * Marketing header, verbatim from boardui.com/blog: max-w-[1276px], 68/72px,
- * logo 32px + wordmark, nav gap 26px, Quick Search pill, X / Discord /
- * GitHub, Get Pro, theme control (segmented above sm, single button below).
+ * Marketing header, verbatim from boardui.com: max-w-[1276px], 68/72px,
+ * logo 32px + wordmark, nav gap 26px, Quick Search pill, EN language
+ * switch, GitHub stars pill, Get Pro, Sign in, theme control. The
+ * original shows no X/Discord icons in the header (its SSR HTML contains
+ * them, but the client nav replaces them) — they are gone here too.
+ *
+ * Two deliberate in-site adaptations, both reported, not hidden:
+ * - the original's Get Pro is a <button> opening a pricing dialog; this
+ *   replica has a standalone /pricing page (kept by the user), so Get Pro
+ *   links there instead.
+ * - the original's Quick Search opens a search dialog; this one does too,
+ *   over this site's own nav (106 library items + docs + blog + pricing).
+ * - the original's Sign in goes to /sign-in; this replica's login page
+ *   lives at /login, so Sign in links there.
  */
 export function MarketingNav({ locale = "en" }: { locale?: SiteLocale }) {
   return (
@@ -352,27 +378,19 @@ export function MarketingNav({ locale = "en" }: { locale?: SiteLocale }) {
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <QuickSearch variant="pill" locale={locale} />
-          <div className="flex items-center gap-2">
-            <SocialLink href="https://x.com/boardui" label={chromeString("Follow BoardUI on X", locale)}>
-              <RiTwitterXFill aria-hidden />
-            </SocialLink>
-            <SocialLink href="https://discord.gg/azcHkw8T6F" label={chromeString("Join the BoardUI Discord", locale)}>
-              <RiDiscordFill aria-hidden />
-            </SocialLink>
-          </div>
-          <Glass rounded="rounded-2lg" className="hidden sm:block">
-            <a
-              href="https://github.com/BoardUI/boardui"
-              target="_blank"
-              rel="noreferrer"
-              aria-label={chromeString("BoardUI on GitHub", locale)}
-              className="relative z-10 inline-flex h-8 items-center justify-center gap-0.5 rounded-2lg border border-transparent bg-transparent p-2 text-body-medium text-text-primary shadow-none transition-colors duration-150 ease outline-none select-none hover:border-transparent hover:bg-transparent focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-offset-2 sm:h-9 sm:py-2"
-            >
-              <RiGithubFill className="size-5 shrink-0" aria-hidden />
-              <span className="inline-flex shrink-0 items-center justify-center px-1" />
-            </a>
+          <Glass rounded="rounded-full" className="hidden sm:inline-flex">
+            <span className="relative z-10 block">
+              <SiteLanguageSwitch compact showIcon className="text-body-medium text-text-primary" />
+            </span>
           </Glass>
+          <GitHubStars locale={locale} />
           <GetProLink locale={locale} />
+          <Link
+            href={localizedHrefFor("/login", locale)}
+            className="hidden text-body-medium text-text-secondary transition-colors duration-150 ease outline-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus-ring sm:inline"
+          >
+            {chromeString("Sign in", locale)}
+          </Link>
           <Glass rounded="rounded-full" className="sm:hidden">
             <span className="relative z-10 block">
               <ThemeToggle collapsed />

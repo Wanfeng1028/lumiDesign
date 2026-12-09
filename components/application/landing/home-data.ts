@@ -33,37 +33,21 @@ import {
   RiTodoLine,
 } from "@remixicon/react";
 
-export const TECH_BADGES = [
-  "React v19.2",
-  "Tailwind CSS v4",
-  "React Aria v1.17",
-  "TanStack Table v8.21",
-] as const;
-
-export type HeroPreviewTab = {
-  label: string;
-  href: string;
-  /** iframe src for the live preview. */
-  src: string;
-};
+export type TechBadge = { name: string; version: string; mark: "react" | "tailwind" | "react-aria" | "tanstack" };
 
 /**
- * Hero preview rail — the original hero embeds the dashboard template with
- * this sidebar rail (aria-labels in the SSR HTML): Home, Project board,
- * Marketing, Calendar, Finance, Medical Report, AI Chat, AI Image
- * Generation, Profile. The rail rows are links to the template routes;
- * switching a tab swaps the live preview.
+ * The tech row under the hero CTAs, verbatim from boardui.com's homepage
+ * (2026-12-09): React v19.2, Tailwind CSS v4, React Aria v1.17, TanStack
+ * Table v8.21, joined by 3px dot separators. Each item is its brand mark
+ * + name (text-body-medium, secondary) + version (caption-1-medium,
+ * tertiary). On mobile only React and Tailwind show; React Aria and
+ * TanStack hide behind a "Show 2 more" expander.
  */
-export const HERO_PREVIEW_TABS: HeroPreviewTab[] = [
-  { label: "Home", href: "/templates/dashboard", src: "/templates/dashboard" },
-  { label: "Project board", href: "/templates/project-board", src: "/templates/project-board" },
-  { label: "Marketing", href: "/templates/marketing", src: "/templates/marketing" },
-  { label: "Calendar", href: "/templates/calendar", src: "/templates/calendar" },
-  { label: "Finance", href: "/templates/finance", src: "/templates/finance" },
-  { label: "Medical Report", href: "/templates/medical-profile", src: "/templates/medical-profile" },
-  { label: "AI Chat", href: "/templates/ai-chat", src: "/templates/ai-chat" },
-  { label: "AI Image Generation", href: "/templates/ai-image-generation", src: "/templates/ai-image-generation" },
-  { label: "Profile", href: "/templates/ai-profile", src: "/templates/ai-profile" },
+export const TECH_BADGES: TechBadge[] = [
+  { name: "React", version: "v19.2", mark: "react" },
+  { name: "Tailwind CSS", version: "v4", mark: "tailwind" },
+  { name: "React Aria", version: "v1.17", mark: "react-aria" },
+  { name: "TanStack Table", version: "v8.21", mark: "tanstack" },
 ];
 
 export type ShowcaseItem = { name: string; blurb: string; href: string };
@@ -373,6 +357,18 @@ export const FAQ_ITEMS: FaqItem[] = [
   { question: "Do you offer refunds?", answer: "No. Buying Pro hands you the full source immediately, so there is nothing to return once it is on your machine, which is why source is normally sold final. Everything the paid tiers build on is free to try first, so you can see the code and the conventions before you pay. If something is broken or not as described, tell us on Discord and we will put it right." },
   { question: "What is BoardUI built on?", answer: "React and Tailwind CSS, with interactive components built on React Aria for keyboard and screen-reader behaviour. Everything is typed, and the design tokens are plain CSS variables you can retheme." },
   { question: "Does it support dark mode?", answer: "Out of the box. Components reference semantic tokens rather than fixed colours, so a single theme class flips the whole system, including anything you build on top of it with the same tokens." },
+  /**
+   * The tenth FAQ question on boardui.com's homepage. Its answer is NOT
+   * in the homepage SSR HTML, JS chunks or RSC payload (the accordion
+   * panels render empty until opened), so it is sourced from the
+   * original's own /license page ("Seats and teams", 2026-12-09):
+   * "1 Year of Updates and Lifetime Access each cover one developer. If
+   * a second person on your team needs to install or edit BoardUI source,
+   * that person needs a licence. Unlimited for Startups covers up to five
+   * developers in one organisation, or the larger number of seats you
+   * chose at checkout."
+   */
+  { question: "How do team licenses work?", answer: "1 Year of Updates and Lifetime Access each cover one developer. If a second person on your team needs to install or edit BoardUI source, that person needs a licence. Unlimited for Startups covers up to five developers in one organisation, or the larger number of seats you chose at checkout." },
 ];
 
 export const DISCORD_URL = "https://discord.gg/azcHkw8T6F";

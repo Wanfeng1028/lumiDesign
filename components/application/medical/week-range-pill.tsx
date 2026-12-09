@@ -10,8 +10,9 @@ import { cx } from "@/utils/cx";
  *  buttons (see `MonthPanel` in date-picker/shared). */
 const NAV_BUTTON = cx(
   "flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-[3px] text-text-secondary outline-none",
-  "transition-colors duration-150 ease hover:bg-background-secondary-hover",
+  "transition-[background-color,opacity] duration-150 ease hover:bg-background-secondary-hover",
   "focus-visible:ring-2 focus-visible:ring-border-focus-ring",
+  "disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent",
 );
 
 /**
@@ -77,11 +78,17 @@ export function WeekRangePill({
   label,
   onPrev,
   onNext,
+  prevDisabled,
+  nextDisabled,
   className,
 }: {
   label: string;
   onPrev?: () => void;
   onNext?: () => void;
+  /** Pin a chevron disabled, as the original's marquee pills do (Sleep and
+   *  Important alerts sit on the latest week, so Next is disabled). */
+  prevDisabled?: boolean;
+  nextDisabled?: boolean;
   /** Override the default 151px width (e.g. the narrower month switcher). */
   className?: string;
 }) {
@@ -95,7 +102,7 @@ export function WeekRangePill({
       )}
     >
       {interactive ? (
-        <button type="button" aria-label="Previous" onClick={onPrev} className={NAV_BUTTON}>
+        <button type="button" aria-label="Previous" onClick={onPrev} disabled={prevDisabled} className={NAV_BUTTON}>
           <ChevronLeft16 />
         </button>
       ) : (
@@ -113,7 +120,7 @@ export function WeekRangePill({
         </span>
       )}
       {interactive ? (
-        <button type="button" aria-label="Next" onClick={onNext} className={NAV_BUTTON}>
+        <button type="button" aria-label="Next" onClick={onNext} disabled={nextDisabled} className={NAV_BUTTON}>
           <ChevronRight16 />
         </button>
       ) : (

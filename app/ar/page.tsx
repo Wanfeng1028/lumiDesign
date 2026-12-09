@@ -39,7 +39,7 @@ export default function Page() {
         <DocumentTitle />
         <MarketingNav locale={locale} />
         <main className="flex flex-1 flex-col">
-          <HomeHero locale={locale} data={localizeHomeData(locale)} />
+          <HomeHero locale={locale} />
           <HomeSections locale={locale} data={localizeHomeData(locale)} />
         </main>
         <div className="mx-auto w-full max-w-[1276px] px-3 sm:px-6">

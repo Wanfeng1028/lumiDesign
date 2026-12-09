@@ -3,13 +3,11 @@ import { localizedHrefFor } from "@/components/application/docs/locale-chrome";
 import {
   CHARTS,
   FAQ_ITEMS,
-  HERO_PREVIEW_TABS,
   SHOWCASE,
   TEMPLATE_CARDS,
   TIERS,
   type ChartItem,
   type FaqItem,
-  type HeroPreviewTab,
   type ShowcaseItem,
   type TemplateCard,
   type Tier,
@@ -156,7 +154,7 @@ export const HOME_STRINGS: Record<string, Partial<Record<Exclude<SiteLocale, "en
   "for HR Management Interface": { "zh-hans": "为人力资源界面而打造", ja: "人事管理UI向け", ar: "لواجهات إدارة الموارد البشرية", "pt-br": "para gestão de pessoas" },
   "for Rental Interface": { "zh-hans": "为租赁界面而打造", ja: "レンタルUI向け", ar: "لواجهات التأجير", "pt-br": "para interfaces de locação" },
   "for Marketing Interface": { "zh-hans": "为营销界面而打造", ja: "マーケティングUI向け", ar: "لواجهات التسويق", "pt-br": "para interfaces de marketing" },
-  "BoardUI is a React design system with 103 unique components, including 19 data charts, plus 10 Pro templates and 400+ design tokens, designed in Figma.": { "zh-hans": "BoardUI 是一个在 Figma 中设计的 React 设计系统，包含 103 个独立组件，其中有 19 个数据图表，另有 10 个 Pro 模板和 400 多个设计变量。", ja: "BoardUIは、Figmaで設計されたReactデザインシステムです。19種類のデータチャートを含む103種類のコンポーネント、10種類のProテンプレート、400以上のデザイントークンを備えています。", ar: "BoardUI نظام تصميم لـ React يضم 103 مكوّنًا فريدًا، منها 19 مخططًا بيانيًا، بالإضافة إلى 10 قوالب Pro وأكثر من 400 رمز تصميم، مصمّمة في Figma.", "pt-br": "BoardUI é um sistema de design React com 103 componentes únicos, incluindo 19 gráficos de dados, além de 10 templates Pro e mais de 400 tokens de design, criado no Figma." },
+  "BoardUI is a React design system with 105 unique components, including 19 data charts, plus 18 Pro templates and 400+ design tokens, designed in Figma.": { "zh-hans": "BoardUI 是一个在 Figma 中设计的 React 设计系统，包含 105 个独立组件，其中有 19 个数据图表，另有 18 个 Pro 模板和 400 多个设计变量。", ja: "BoardUIは、Figmaで設計されたReactデザインシステムです。19種類のデータチャートを含む105種類のコンポーネント、18種類のProテンプレート、400以上のデザイントークンを備えています。", ar: "BoardUI نظام تصميم لـ React يضم 105 مكوّنًا فريدًا، منها 19 مخططًا بيانيًا، بالإضافة إلى 18 قالبًا Pro وأكثر من 400 رمز تصميم، مصمّمة في Figma.", "pt-br": "BoardUI é um sistema de design React com 105 componentes únicos, incluindo 19 gráficos de dados, além de 18 templates Pro e mais de 400 tokens de design, criado no Figma." },
   "NEW": { "zh-hans": "全新", ja: "新着", ar: "جديد", "pt-br": "Novo" },
   "A loading state worth staring at": { "zh-hans": "值得一看的加载状态", ja: "主演する価値のあるローディング状態", ar: "حالة تحميل تستحق التأمل", "pt-br": "Um estado de carga que vale a pena olhar" },
   "Add to Cursor": { "zh-hans": "添加到光标", ja: "Cursorに追加", ar: "إضافة إلى Cursor", "pt-br": "Adicionar ao Cursor" },
@@ -171,6 +169,7 @@ export const HOME_STRINGS: Record<string, Partial<Record<Exclude<SiteLocale, "en
   "Components": { "zh-hans": "组件", ja: "コンポーネント", ar: "المكوّنات", "pt-br": "Componentes" },
   "Desktop": { "zh-hans": "桌面", ja: "デスクトップ", ar: "سطح المكتب", "pt-br": "Desktop" },
   "Explore the template": { "zh-hans": "探索模板", ja: "テンプレートを探索する", ar: "استكشف القالب", "pt-br": "Explorar o template" },
+  "How do team licenses work?": { "zh-hans": "团队许可证如何运作？", ja: "チームライセンスの仕組みは？", ar: "كيف تعمل تراخيص الفرق؟", "pt-br": "Como funcionam as licenças para equipes?" },
   "Frequently asked questions": { "zh-hans": "常见问题", ja: "よくある質問", ar: "الأسئلة الشائعة", "pt-br": "Perguntas frequentes" },
   "Full setup guide and example prompts": { "zh-hans": "完整的设置指南和示例提示", ja: "セットアップガイドとプロンプトの例", ar: "دليل الإعداد الكامل وأمثلة المطالبات", "pt-br": "Guia completo de configuração e exemplos de prompts" },
   "Get every chart with Pro": { "zh-hans": "使用 Pro 获取每张图表", ja: "Proですべてのチャートを利用", ar: "احصل على كل المخططات مع Pro", "pt-br": "Tenha todos os gráficos com o Pro" },
@@ -201,7 +200,6 @@ export function homeString(key: string, locale: SiteLocale): string {
 }
 
 export type HomeData = {
-  heroPreviewTabs: HeroPreviewTab[];
   showcase: ShowcaseItem[];
   templateCards: TemplateCard[];
   charts: ChartItem[];
@@ -221,12 +219,6 @@ export type HomeData = {
 export function localizeHomeData(locale: SiteLocale): HomeData {
   const t = (s: string) => homeString(s, locale);
   return {
-    heroPreviewTabs: HERO_PREVIEW_TABS.map((tab) => ({
-      ...tab,
-      label: t(tab.label),
-      href: localizedHrefFor(tab.href, locale),
-      src: localizedHrefFor(tab.src, locale),
-    })),
     showcase: SHOWCASE.map((item) => ({
       ...item,
       name: t(item.name),

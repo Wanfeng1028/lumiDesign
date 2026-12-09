@@ -3,9 +3,8 @@ import Link from "next/link";
 /**
  * The blue Canvas strip above the nav, verbatim from boardui.com's
  * homepage (2026-12-09). Long copy at >=640px, short copy below it.
- * The link target is /canvas, exactly as on the original — this repo
- * has no /canvas route yet, so the link is a known leftover until the
- * user decides whether to replicate /canvas too. Styles live in
+ * The link target is /canvas, exactly as on the original — the route
+ * now exists in this repo (app/canvas). Styles live in
  * styles/globals.css (.canvas-banner, copied from the original's CSS
  * bundle).
  */

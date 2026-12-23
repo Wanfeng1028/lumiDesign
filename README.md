@@ -7,7 +7,6 @@
 
 > All ten BoardUI Pro templates and all thirty Pro components — recreated in the open, free forever.
 
-[![Live demo](https://img.shields.io/badge/demo-ui.gemmae.dev-FFAA00)](https://ui.gemmae.dev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)](https://nextjs.org)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev)
@@ -31,7 +30,6 @@
 | Multi-Agent Chat | Individual & group agent conversations, live agent creator | `/templates/multi-agent-chat` |
 | Calendar *(bonus)* | Month view with events, inbox feed, event details | `/templates/calendar` |
 
-Browse them all from [`/templates`](https://ui.gemmae.dev/templates).
 
 ## What's inside
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import type { Transition } from "motion/react";
@@ -25,9 +25,10 @@ import {
  * that opens the custom-color popover. Picking a hue re-tints the whole
  * page through the accent engine (`theme/accent.ts`).
  *
- * The well popover on the original also carries a hue/saturation picker
- * above the hex field; this port keeps the hex field only — the field is
- * the path that commits a custom color.
+ * The well popover carries the original's hue/saturation picker above
+ * the hex field (module 260680 `m`): an HSV saturation/brightness
+ * panel, a hue strip, a gloss preview dot and the hex input, all
+ * committing a custom accent live.
  */
 
 /** The four gloss spans every gloss swatch carries (module 260680 `b`). */
@@ -107,46 +108,263 @@ function RainbowGlossArt() {
   );
 }
 
-/** The hex field inside the custom-color popover (module 260680 `h` +
- * the input half of `m`). A valid hex commits a custom accent live;
- * an invalid draft resets to the current accent on blur / Enter. */
-function HexField({ source }: { source: string }) {
-  const selection = useAccentSelection();
-  const [initialHex] = useState(() => hexForSelection(selection));
-  const [draft, setDraft] = useState(initialHex);
-  useEffect(() => {
-    setDraft(hexForSelection(selection));
-  }, [selection]);
+/** HSV helpers (module 260680 `d` / `u` / `p`). */
+type Hsv = { h: number; s: number; v: number };
 
-  const reset = () => {
-    if (!isValidHex(draft)) setDraft(hexForSelection(selection));
+function hexToHsv(hex: string): Hsv | null {
+  const match = hex.trim().match(/^#?([0-9a-f]{6})$/i);
+  if (!match) return null;
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(match[1].slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b);
+  const delta = max - Math.min(r, g, b);
+  let h = 0;
+  if (delta !== 0) {
+    h =
+      max === r
+        ? ((g - b) / delta + 6 * (g < b ? 1 : 0)) * 60
+        : max === g
+          ? ((b - r) / delta + 2) * 60
+          : ((r - g) / delta + 4) * 60;
+  }
+  return { h, s: max === 0 ? 0 : delta / max, v: max };
+}
+
+function hsvToHex({ h, s, v }: Hsv): string {
+  const channel = (n: number) => {
+    const i = (n + h / 60) % 6;
+    return Math.round(255 * (v - v * s * Math.max(0, Math.min(i, 4 - i, 1))))
+      .toString(16)
+      .padStart(2, "0");
+  };
+  return `#${channel(5)}${channel(3)}${channel(1)}`;
+}
+
+const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+
+/** Pointer-drag plumbing for the picker surfaces (module 260680 `x`). */
+function usePickerDrag(onPick: (x: number, y: number) => void) {
+  const ref = useRef<HTMLDivElement>(null);
+  const pick = useCallback(
+    (event: React.PointerEvent) => {
+      const el = ref.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      onPick(clamp01((event.clientX - rect.left) / rect.width), clamp01((event.clientY - rect.top) / rect.height));
+    },
+    [onPick],
+  );
+  return {
+    ref,
+    onPointerDown: useCallback(
+      (event: React.PointerEvent) => {
+        event.preventDefault();
+        ref.current?.focus({ preventScroll: true });
+        event.currentTarget.setPointerCapture(event.pointerId);
+        pick(event);
+      },
+      [pick],
+    ),
+    onPointerMove: useCallback(
+      (event: React.PointerEvent) => {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) pick(event);
+      },
+      [pick],
+    ),
+  };
+}
+
+const PICKER_THUMB =
+  "pointer-events-none absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white bg-white/0 shadow-[0_2px_4px_rgb(0_0_0/0.18),inset_0_0_0_1px_rgb(0_0_0/0.06)]";
+
+/** The hue/saturation picker + hex field (module 260680 `m`). */
+function AccentColorPicker({
+  value,
+  onChange,
+  className,
+}: {
+  value: string;
+  onChange: (hex: string) => void;
+  className?: string;
+}) {
+  const [hsv, setHsv] = useState<Hsv>(() => hexToHsv(value) ?? { h: 259, s: 0.83, v: 1 });
+  const [draft, setDraft] = useState(() => value.toLowerCase());
+  const [seenValue, setSeenValue] = useState(() => value.toLowerCase());
+  const [committed, setCommitted] = useState(() => value.toLowerCase());
+  const frameRef = useRef(0);
+
+  const normalized = value.toLowerCase();
+  if (normalized !== seenValue) {
+    setSeenValue(normalized);
+    if (normalized !== committed) {
+      const parsed = hexToHsv(normalized);
+      if (parsed) {
+        setCommitted(normalized);
+        setHsv(parsed);
+        setDraft(normalized);
+      }
+    }
+  }
+
+  const commitHsv = useCallback(
+    (next: Hsv) => {
+      setHsv(next);
+      cancelAnimationFrame(frameRef.current);
+      frameRef.current = requestAnimationFrame(() => {
+        const hex = hsvToHex(next);
+        setCommitted(hex);
+        setDraft(hex);
+        onChange(hex);
+      });
+    },
+    [onChange],
+  );
+  useEffect(() => () => cancelAnimationFrame(frameRef.current), []);
+
+  const saturationDrag = usePickerDrag(
+    useCallback((x: number, y: number) => commitHsv({ ...hsv, s: x, v: 1 - y }), [commitHsv, hsv]),
+  );
+  const hueDrag = usePickerDrag(
+    useCallback((x: number) => commitHsv({ ...hsv, h: Math.min(360 * x, 359.9) }), [commitHsv, hsv]),
+  );
+
+  const commitDraft = () => {
+    const parsed = hexToHsv(draft);
+    if (!parsed) {
+      setDraft(committed);
+      return;
+    }
+    const hex = hsvToHex(parsed);
+    setCommitted(hex);
+    setHsv(parsed);
+    setDraft(hex);
+    onChange(hex);
   };
 
+  const pureHue = hsvToHex({ h: hsv.h, s: 1, v: 1 });
+  const currentHex = hsvToHex(hsv);
+
   return (
-    <input
-      type="text"
-      dir="ltr"
-      value={draft}
-      spellCheck={false}
-      aria-label="Hex color"
-      onChange={(event) => {
-        const value = event.currentTarget.value;
-        setDraft(value);
-        if (isValidHex(value)) setAccent({ kind: "custom", hex: value }, source);
+    <div className={cx("flex flex-col gap-2.5", className)}>
+      <div
+        {...saturationDrag}
+        role="slider"
+        tabIndex={0}
+        aria-label="Saturation and brightness"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(100 * hsv.v)}
+        aria-valuetext={`saturation ${Math.round(100 * hsv.s)}%, brightness ${Math.round(100 * hsv.v)}%`}
+        onKeyDown={(event) => {
+          const step = event.shiftKey ? 0.1 : 0.02;
+          const patch = {
+            ArrowLeft: { s: clamp01(hsv.s - step) },
+            ArrowRight: { s: clamp01(hsv.s + step) },
+            ArrowUp: { v: clamp01(hsv.v + step) },
+            ArrowDown: { v: clamp01(hsv.v - step) },
+          }[event.key];
+          if (patch) {
+            event.preventDefault();
+            commitHsv({ ...hsv, ...patch });
+          }
+        }}
+        className="relative aspect-[3/2] w-full cursor-crosshair touch-none rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-offset-2"
+        style={{
+          background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, ${pureHue})`,
+          backgroundBlendMode: "normal",
+        }}
+      >
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 rounded-2xl shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06),inset_0_1px_0_rgb(255_255_255/0.12)]"
+        />
+        <span
+          aria-hidden
+          className={PICKER_THUMB}
+          style={{ left: `${100 * hsv.s}%`, top: `${(1 - hsv.v) * 100}%`, background: currentHex }}
+        />
+      </div>
+      <div
+        {...hueDrag}
+        role="slider"
+        tabIndex={0}
+        aria-label="Hue"
+        aria-valuemin={0}
+        aria-valuemax={360}
+        aria-valuenow={Math.round(hsv.h)}
+        onKeyDown={(event) => {
+          const step = event.shiftKey ? 15 : 3;
+          const delta =
+            event.key === "ArrowLeft" || event.key === "ArrowDown"
+              ? -step
+              : event.key === "ArrowRight" || event.key === "ArrowUp"
+                ? step
+                : null;
+          if (delta !== null) {
+            event.preventDefault();
+            commitHsv({ ...hsv, h: Math.min(Math.max(hsv.h + delta, 0), 359.9) });
+          }
+        }}
+        className="relative h-3 w-full cursor-pointer touch-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-offset-2"
+        style={{
+          background:
+            "linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%))",
+        }}
+      >
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06)]"
+        />
+        <span
+          aria-hidden
+          className={cx(PICKER_THUMB, "top-1/2")}
+          style={{ left: `${(hsv.h / 360) * 100}%`, background: pureHue }}
+        />
+      </div>
+      <div className="flex items-center gap-2">
+        <span
+          aria-hidden
+          className="relative size-8 shrink-0 overflow-hidden rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06)]"
+          style={{ background: currentHex }}
+        >
+          <GlossOverlay />
+        </span>
+        <input
+          type="text"
+          dir="ltr"
+          value={draft}
+          spellCheck={false}
+          aria-label="Hex color"
+          onChange={(event) => setDraft(event.currentTarget.value)}
+          onBlur={commitDraft}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              commitDraft();
+            }
+          }}
+          className="h-8 w-full min-w-0 rounded-2lg bg-background-tertiary-default px-2.5 font-mono text-[13px] text-text-primary uppercase outline-none ring-2 ring-transparent ring-inset transition-[background-color,box-shadow] duration-150 ease placeholder:text-text-placeholder focus:bg-background-primary-default focus:ring-border-focus-ring"
+        />
+      </div>
+    </div>
+  );
+}
+
+/** Picker bound to the accent engine (module 260680 `h`). */
+function AccentPickerField({ source }: { source: string }) {
+  const selection = useAccentSelection();
+  const [initialHex] = useState(() => hexForSelection(selection));
+  const value = selection?.kind === "custom" ? selection.hex : initialHex;
+  return (
+    <AccentColorPicker
+      value={value}
+      onChange={(hex) => {
+        if (isValidHex(hex)) setAccent({ kind: "custom", hex }, source);
       }}
-      onBlur={reset}
-      onKeyDown={(event) => {
-        if (event.key === "Enter") {
-          event.preventDefault();
-          reset();
-        }
-      }}
-      className="h-8 w-full min-w-0 rounded-2lg bg-background-tertiary-default px-2.5 font-mono text-[13px] text-text-primary uppercase outline-none ring-2 ring-transparent ring-inset transition-[background-color,box-shadow] duration-150 ease placeholder:text-text-placeholder focus:bg-background-primary-default focus:ring-border-focus-ring"
     />
   );
 }
 
-/** The rainbow well: art face, popover with the hex field (module 260680
+/** The rainbow well: art face, popover with the hue/saturation picker (module 260680
  * `RainbowGlossWell` + the generic well `g`). */
 export function RainbowGlossWell({
   placement = "bottom",
@@ -172,8 +390,8 @@ export function RainbowGlossWell({
         <RainbowGlossArt />
         {active ? <ActiveRing /> : null}
       </button>
-      <Popover placement={placement} aria-label="Custom accent color">
-        <HexField source={source} />
+      <Popover placement={placement} aria-label="Custom accent color" className="w-[248px] rounded-3xl p-0" dialogClassName="gap-0 p-2.5">
+        <AccentPickerField source={source} />
       </Popover>
     </PopoverTrigger>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, Suspense, useEffect, useState } from "react";
+import { Fragment, Suspense, useEffect, useRef, useState } from "react";
 import {
   RiArrowDownCircleLine,
   RiArrowRightLine,
@@ -530,33 +530,136 @@ function TemplatesSection({
   );
 }
 
-/** Live preview for one chart card, by component href. */
+/** Live preview for one chart card, by component href. Props mirror
+ * boardui.com's LandingChartPreview mapping exactly: the four
+ * "Visitors" cards (Radar, Radar comparison, Radial, Speedometer)
+ * render the original variants / data / tiles, not component defaults. */
 function ChartPreview({ href }: { href: string }) {
   const slug = href.split("#")[0].split("/").pop() ?? "";
-  // The "#variants" cards show the variant their blurb names: the Radar
-  // comparison opens on the outline-only "lines" variant and the
-  // Speedometer on the stacked half gauge — as on boardui.com's homepage.
   const showVariant = href.includes("#variants");
   switch (slug) {
     case "funnel-chart-card":
       return <FunnelChartCard />;
     case "earnings-chart-card":
-      return <EarningsChartCard />;
+      return <EarningsChartCard className="xl:w-full" />;
     case "radar-chart-card":
-      return <RadarChartCard initialVariant={showVariant ? "lines" : "filled"} />;
+      return showVariant ? (
+        <RadarChartCard
+          variant="lines"
+          tiles
+          legend="overlay"
+          radiusScale={1.15}
+          plotOffsetY={-8}
+          series={[
+            { key: "desktop", label: "Desktop" },
+            { key: "mobile", label: "Mobile" },
+          ]}
+        />
+      ) : (
+        <RadarChartCard tiles radiusScale={1.15} plotOffsetY={-8} />
+      );
     case "sankey-chart-card":
       return <SankeyChartCard />;
     case "stage-bars-card":
       return <StageBarsCard />;
     case "radial-chart-card":
-      return <RadialChartCard initialVariant={showVariant ? "half" : "rings"} />;
+      return showVariant ? (
+        <RadialChartCard
+          variant="stacked"
+          tiles
+          ranges={[
+            {
+              id: "7d",
+              label: "Last 7 days",
+              delta: 0.052,
+              data: [
+                { label: "Desktop", value: 1180 },
+                { label: "Mobile", value: 620 },
+                { label: "Tablet", value: 380 },
+                { label: "TV", value: 320 },
+              ],
+            },
+            {
+              id: "30d",
+              label: "Last 30 days",
+              delta: 0.081,
+              data: [
+                { label: "Desktop", value: 4600 },
+                { label: "Mobile", value: 2400 },
+                { label: "Tablet", value: 1500 },
+                { label: "TV", value: 1250 },
+              ],
+            },
+            {
+              id: "90d",
+              label: "Last 90 days",
+              delta: -0.024,
+              data: [
+                { label: "Desktop", value: 12000 },
+                { label: "Mobile", value: 6200 },
+                { label: "Tablet", value: 4000 },
+                { label: "TV", value: 3400 },
+              ],
+            },
+          ]}
+        />
+      ) : (
+        <RadialChartCard variant="labels" tiles />
+      );
     case "area-chart-card":
-      return <AreaChartCard />;
+      return <AreaChartCard tiles />;
     case "combo-chart-card":
       return <ComboChartCard />;
     default:
       return null;
   }
+}
+
+/**
+ * Original boardui.com preview scaler: the card renders at its natural
+ * 596px width and scales down to fit narrower columns; the wrapper height
+ * follows the measured card height (mobileHeight seeds the first paint).
+ */
+function ScaledChartPreview({
+  height,
+  mobileHeight,
+  children,
+}: {
+  height: number;
+  mobileHeight?: number;
+  children: React.ReactNode;
+}) {
+  const outerRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  const [measured, setMeasured] = useState(height);
+
+  useEffect(() => {
+    const outer = outerRef.current;
+    const inner = innerRef.current;
+    if (!outer || !inner) return;
+    const update = () => {
+      setScale(Math.min(1, outer.clientWidth / 596));
+      setMeasured(inner.offsetHeight || (window.innerWidth < 640 ? (mobileHeight ?? height) : height));
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(outer);
+    observer.observe(inner);
+    return () => observer.disconnect();
+  }, [height, mobileHeight]);
+
+  return (
+    <div ref={outerRef} className="relative overflow-hidden" style={{ height: Math.round(measured * scale) }}>
+      <div
+        ref={innerRef}
+        className="pointer-events-none absolute top-0 left-1/2 w-[596px] origin-top"
+        style={{ transform: `translateX(-50%) scale(${scale})` }}
+      >
+        {children}
+      </div>
+    </div>
+  );
 }
 
 function ChartsSection({ locale, charts }: { locale: SiteLocale; charts: HomeData["charts"] }) {
@@ -583,11 +686,9 @@ function ChartsSection({ locale, charts }: { locale: SiteLocale; charts: HomeDat
             key={chart.name}
             className="landing-showcase-card group/card relative isolate cursor-pointer overflow-hidden rounded-[28px] border border-transparent bg-background-primary-default [container-type:inline-size] dark:bg-transparent"
           >
-            <div className="relative flex h-[329px] items-start justify-center overflow-hidden">
-              <div className="pointer-events-none w-[596px] shrink-0">
-                <ChartPreview href={chart.href} />
-              </div>
-            </div>
+            <ScaledChartPreview height={chart.height} mobileHeight={chart.mobileHeight}>
+              <ChartPreview href={chart.href} />
+            </ScaledChartPreview>
             <div className="flex flex-col gap-1 px-5 pt-3 pb-5">
               <h3 className="text-headline-medium text-text-primary">{chart.name}</h3>
               <p className="line-clamp-2 text-headline-regular text-text-secondary">{chart.blurb}</p>

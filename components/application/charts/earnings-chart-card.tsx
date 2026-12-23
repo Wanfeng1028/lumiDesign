@@ -6,114 +6,127 @@ import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 
 import { Chip } from "@/components/base/badges/chip";
 import { SegmentedControl, SegmentedControlItem } from "@/components/base/segmented-control/segmented-control";
 import { useCountUp } from "@/hooks/use-count-up";
-
-import { ChartCardShell, ChartHeadline } from "./card-shell";
+import { cx } from "@/utils/cx";
 
 /**
- * Earnings Chart Card (replica).
- *
- * Bar chart card with a Week / Month / Year period switch, a count-up
- * headline that follows the hovered bar, and a hover outline: the hovered
- * bar takes the active fill while the rest dim.
+ * Earnings Chart Card (replica) — rebuilt from the original homepage
+ * chunk (boardui.com LandingChartPreview "earnings"): opens on Weekly
+ * with the "Earned so far" $7,462 +14.8% headline, Weekly / Monthly /
+ * Yearly segmented switch, rounded bars over a full-height track with
+ * a hover outline ring. Totals are the original's headline figures
+ * (they intentionally do not equal the sum of the bars).
  */
 
-type Period = "week" | "month" | "year";
+type Period = "weekly" | "monthly" | "yearly";
 
-const DATA: Record<Period, { label: string; value: number }[]> = {
-  week: [
-    { label: "Mon", value: 1840 },
-    { label: "Tue", value: 2310 },
-    { label: "Wed", value: 1980 },
-    { label: "Thu", value: 2760 },
-    { label: "Fri", value: 3240 },
-    { label: "Sat", value: 4120 },
-    { label: "Sun", value: 3580 },
-  ],
-  month: [
-    { label: "Jan", value: 9840 },
-    { label: "Feb", value: 10120 },
-    { label: "Mar", value: 11380 },
-    { label: "Apr", value: 10960 },
-    { label: "May", value: 12210 },
-    { label: "Jun", value: 12740 },
-    { label: "Jul", value: 13980 },
-    { label: "Aug", value: 13120 },
-    { label: "Sep", value: 14210 },
-    { label: "Oct", value: 14690 },
-    { label: "Nov", value: 14360 },
-    { label: "Dec", value: 14700 },
-  ],
-  year: [
-    { label: "2022", value: 86400 },
-    { label: "2023", value: 112300 },
-    { label: "2024", value: 148900 },
-    { label: "2025", value: 183200 },
-    { label: "2026", value: 214600 },
-  ],
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTH_NAMES: Record<string, string> = {
+  Jan: "January",
+  Feb: "February",
+  Mar: "March",
+  Apr: "April",
+  May: "May",
+  Jun: "June",
+  Jul: "July",
+  Aug: "August",
+  Sep: "September",
+  Oct: "October",
+  Nov: "November",
+  Dec: "December",
 };
 
-const PERIOD_LABEL: Record<Period, string> = { week: "This week", month: "This year", year: "All time" };
+const rows = (values: number[]) => values.map((value, i) => ({ label: MONTHS[i], value }));
 
-const fmt = (n: number) => `$${n.toLocaleString("en-US")}`;
-const fmtK = (n: number) => (n >= 1000 ? `$${Math.round(n / 1000)}k` : `$${n}`);
+const PERIODS: Record<
+  Period,
+  { total: number; delta: string; deltaColor: "lime" | "rose" | "neutral"; data: { label: string; value: number }[] }
+> = {
+  weekly: {
+    total: 7462,
+    delta: "+14.8%",
+    deltaColor: "lime",
+    data: rows([3240, 7420, 9650, 7130, 3670, 2300, 3820, 5040, 6840, 4540, 11520, 8210]),
+  },
+  monthly: {
+    total: 32180,
+    delta: "+8.2%",
+    deltaColor: "lime",
+    data: rows([5200, 6100, 7300, 8900, 9600, 10800, 11200, 9800, 8600, 7400, 6900, 8100]),
+  },
+  yearly: {
+    total: 389204,
+    delta: "+21.4%",
+    deltaColor: "lime",
+    data: rows([4200, 4800, 5600, 6100, 6800, 7500, 8200, 8900, 9600, 10300, 11000, 11600]),
+  },
+};
+
+const Y_TICKS = [0, 3000, 5000, 10000];
+const formatY = (value: number) => (value === 0 ? "$0" : `$${value / 1000}K`);
 
 export function EarningsChartCard({ className }: { className?: string }) {
-  const [period, setPeriod] = useState<Period>("month");
+  const [period, setPeriod] = useState<Period>("weekly");
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
-  const data = DATA[period];
-  const total = data.reduce((s, d) => s + d.value, 0);
-  const hovering = activeIndex !== null && activeIndex < data.length;
-  const point = hovering ? data[activeIndex] : null;
-  const headline = point ? point.value : total;
+  const current = PERIODS[period];
+  const hovering = activeIndex !== null && activeIndex < current.data.length;
+  const headline = hovering ? current.data[activeIndex].value : current.total;
+  const label = hovering ? MONTH_NAMES[current.data[activeIndex].label] : "Earned so far";
   const display = useCountUp(headline);
-  const prevTotal = period === "month" ? 138400 : period === "week" ? 16200 : 148900;
-  const delta = Math.round(((headline - (point ? prevTotal / data.length : prevTotal)) / (point ? prevTotal / data.length : prevTotal)) * 1000) / 10;
-  const yMax = Math.max(...data.map((d) => d.value));
 
   return (
-    <ChartCardShell
-      title="Earnings"
-      subtitle="Revenue per period — hover a bar to inspect it"
-      className={className}
-      actions={
+    <section
+      className={cx(
+        "flex h-[329px] w-full min-w-0 flex-col gap-6 rounded-2xl bg-background-secondary-default px-4 pt-4 pb-3 xl:w-[673px] xl:shrink-0",
+        className,
+      )}
+    >
+      <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-start sm:gap-0.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <p className="w-full text-body-medium text-text-secondary">{label}</p>
+          <div className="flex w-full items-center gap-2">
+            <p
+              key={`${period}:${activeIndex}`}
+              className="animate-number-fade text-title-1-medium whitespace-nowrap text-text-primary tabular-nums"
+            >
+              ${display.toLocaleString("en-US")}
+            </p>
+            <Chip variant="bold" color={current.deltaColor} className={hovering ? "invisible" : undefined}>
+              {current.delta}
+            </Chip>
+          </div>
+        </div>
         <SegmentedControl
-          aria-label="Period"
+          aria-label="Earnings period"
+          className="p-0 sm:p-1"
           selectedKeys={new Set([period])}
           onSelectionChange={(keys) => {
             const next = [...(keys as Set<string>)][0];
-            if (next === "week" || next === "month" || next === "year") setPeriod(next);
+            if (next === "weekly" || next === "monthly" || next === "yearly") setPeriod(next);
           }}
         >
-          <SegmentedControlItem id="week">Week</SegmentedControlItem>
-          <SegmentedControlItem id="month">Month</SegmentedControlItem>
-          <SegmentedControlItem id="year">Year</SegmentedControlItem>
+          <SegmentedControlItem id="weekly">Weekly</SegmentedControlItem>
+          <SegmentedControlItem id="monthly">Monthly</SegmentedControlItem>
+          <SegmentedControlItem id="yearly">Yearly</SegmentedControlItem>
         </SegmentedControl>
-      }
-    >
-      <ChartHeadline
-        label={point ? point.label : PERIOD_LABEL[period]}
-        value={fmt(display)}
-        sub={point ? `of ${fmt(total)} total` : `${fmt(prevTotal)} previous period`}
-        right={<Chip variant="bold" color={delta >= 0 ? "lime" : "rose"}>{`${delta >= 0 ? "+" : ""}${delta}%`}</Chip>}
-      />
-      <div className="h-52 w-full">
+      </div>
+      <div className="min-h-0 w-full flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
-            data={data}
-            margin={{ top: 8, right: 4, bottom: 0, left: 0 }}
-            barCategoryGap="30%"
+            data={current.data}
+            margin={{ top: 4, right: 0, bottom: 0, left: 0 }}
+            barCategoryGap="18%"
             onMouseMove={(state) => {
               const index = Number(state?.activeTooltipIndex);
-              if (state?.isTooltipActive && Number.isFinite(index)) setActiveIndex(index);
+              setActiveIndex(state?.isTooltipActive && Number.isInteger(index) ? index : null);
             }}
             onMouseLeave={() => setActiveIndex(null)}
           >
             <YAxis
               width={44}
-              domain={[0, yMax * 1.15]}
-              tickCount={4}
-              tickFormatter={fmtK}
+              domain={[0, 12000]}
+              ticks={Y_TICKS}
+              tickFormatter={formatY}
               tickLine={false}
               axisLine={false}
               tick={{ fontSize: 12, fill: "var(--color-text-tertiary)" }}
@@ -122,25 +135,47 @@ export function EarningsChartCard({ className }: { className?: string }) {
               dataKey="label"
               tickLine={false}
               axisLine={false}
-              tickMargin={10}
-              interval="preserveStartEnd"
-              tick={{ fontSize: 12, fill: "var(--color-text-tertiary)" }}
+              tickMargin={12}
+              tick={{ fontSize: 13, fill: "var(--color-text-tertiary)" }}
             />
-            <Tooltip content={() => null} cursor={{ fill: "var(--color-chart-track)", opacity: 0.5 }} />
-            <Bar dataKey="value" radius={[6, 6, 0, 0]} isAnimationActive animationDuration={450}>
-              {data.map((d, i) => (
-                <Cell
-                  key={d.label}
-                  fill={activeIndex === null || activeIndex === i ? "var(--color-chart-1-active)" : "var(--color-chart-1)"}
-                  fillOpacity={activeIndex === null || activeIndex === i ? 1 : 0.45}
-                  stroke={activeIndex === i ? "var(--color-chart-1-active)" : "transparent"}
-                  strokeWidth={activeIndex === i ? 1.5 : 0}
-                />
+            <Tooltip cursor={false} content={() => null} isAnimationActive={false} />
+            <Bar
+              dataKey="value"
+              fill="var(--color-chart-2)"
+              radius={[10, 10, 10, 10]}
+              maxBarSize={40}
+              activeBar={false}
+              isAnimationActive
+              animationDuration={450}
+              background={(props: { x?: number; y?: number; width?: number; height?: number; index?: number }) => {
+                const { x = 0, y = 0, width = 0, height = 0, index } = props;
+                return (
+                  <g>
+                    <rect x={x} y={y} width={width} height={height} rx={10} ry={10} fill="var(--color-chart-track)" />
+                    <rect
+                      className="transition-opacity duration-150 ease-out"
+                      x={x - 3}
+                      y={y - 3}
+                      width={width + 6}
+                      height={height + 6}
+                      rx={13}
+                      ry={13}
+                      fill="none"
+                      stroke="var(--color-chart-cursor)"
+                      strokeWidth={2}
+                      opacity={index === activeIndex ? 1 : 0}
+                    />
+                  </g>
+                );
+              }}
+            >
+              {current.data.map((d, i) => (
+                <Cell key={d.label} fill={i === activeIndex ? "var(--color-chart-2-active)" : "var(--color-chart-2)"} />
               ))}
             </Bar>
           </BarChart>
         </ResponsiveContainer>
       </div>
-    </ChartCardShell>
+    </section>
   );
 }

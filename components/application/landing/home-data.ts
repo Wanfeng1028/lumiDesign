@@ -85,19 +85,19 @@ export const TEMPLATE_CARDS: TemplateCard[] = [
   { name: "Calendar", href: "/templates/calendar", src: "/templates/calendar" },
 ];
 
-export type ChartItem = { name: string; blurb: string; href: string };
+export type ChartItem = { name: string; blurb: string; href: string; height: number; mobileHeight?: number };
 
 export const CHARTS: ChartItem[] = [
-  { name: "Funnel chart", blurb: "Tapered stages with conversion pills, curved or sharp, and stat tiles under every column.", href: "/components/funnel-chart-card" },
-  { name: "Earnings chart", blurb: "Rounded bars over a track with a period switcher, count-up headline and hover outline.", href: "/components/earnings-chart-card" },
-  { name: "Radar chart", blurb: "Filled polygon on the chart tokens - the count-up headline follows the axis you hover, and a stat tile per axis sits below.", href: "/components/radar-chart-card" },
-  { name: "Radar comparison", blurb: "Outline-only series over the same grid with a live legend for side-by-side reads.", href: "/components/radar-chart-card#variants" },
-  { name: "Sankey chart", blurb: "Flows tinted by their source with share labels on the sinks and hover isolation.", href: "/components/sankey-chart-card" },
-  { name: "Stage bars", blurb: "The funnel as pill rows with name, value and share, plus a grid of stat tiles.", href: "/components/stage-bars-card" },
-  { name: "Radial chart", blurb: "Concentric rings over the chart track with each name set along its own arc - hover a ring and the rest fall back while the headline and its tile follow.", href: "/components/radial-chart-card" },
-  { name: "Speedometer", blurb: "Half gauge of stacked segments with the primary share in the centre and tiles below.", href: "/components/radial-chart-card#variants" },
-  { name: "Area chart", blurb: "Stacked series with gradient fills - hover a month and the headline, legend and tiles follow.", href: "/components/area-chart-card" },
-  { name: "Combo chart", blurb: "Bars on one axis, a cased line on the other - volume and rate read together on one canvas.", href: "/components/combo-chart-card" },
+  { name: "Funnel chart", blurb: "Tapered stages with conversion pills, curved or sharp, and stat tiles under every column.", href: "/components/funnel-chart-card", height: 329 },
+  { name: "Earnings chart", blurb: "Rounded bars over a track with a period switcher, count-up headline and hover outline.", href: "/components/earnings-chart-card", height: 329 },
+  { name: "Radar chart", blurb: "Filled polygon on the chart tokens - the count-up headline follows the axis you hover, and a stat tile per axis sits below.", href: "/components/radar-chart-card", height: 465, mobileHeight: 530 },
+  { name: "Radar comparison", blurb: "Outline-only series over the same grid with a live legend for side-by-side reads.", href: "/components/radar-chart-card#variants", height: 465, mobileHeight: 530 },
+  { name: "Sankey chart", blurb: "Flows tinted by their source with share labels on the sinks and hover isolation.", href: "/components/sankey-chart-card", height: 430 },
+  { name: "Stage bars", blurb: "The funnel as pill rows with name, value and share, plus a grid of stat tiles.", href: "/components/stage-bars-card", height: 430 },
+  { name: "Radial chart", blurb: "Concentric rings over the chart track with each name set along its own arc - hover a ring and the rest fall back while the headline and its tile follow.", href: "/components/radial-chart-card", height: 465, mobileHeight: 530 },
+  { name: "Speedometer", blurb: "Half gauge of stacked segments with the primary share in the centre and tiles below.", href: "/components/radial-chart-card#variants", height: 465, mobileHeight: 530 },
+  { name: "Area chart", blurb: "Stacked series with gradient fills - hover a month and the headline, legend and tiles follow.", href: "/components/area-chart-card", height: 365, mobileHeight: 430 },
+  { name: "Combo chart", blurb: "Bars on one axis, a cased line on the other - volume and rate read together on one canvas.", href: "/components/combo-chart-card", height: 365 },
 ];
 
 export type Tier = {

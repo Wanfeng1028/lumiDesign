@@ -1,141 +1,332 @@
 "use client";
 
 import { useState } from "react";
-import { Bar, Cell, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Bar,
+  CartesianGrid,
+  Cell,
+  ComposedChart,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
-import { ChartCardShell, ChartHeadline } from "./card-shell";
+import { cx } from "@/utils/cx";
+
+import {
+  OriginalChartHeader,
+  OriginalChartShell,
+  OriginalChartTiles,
+  describeChartDelta,
+  formatChartNumber,
+  resolveChartTone,
+  useChartRangeSelection,
+} from "./card-shell";
 
 /**
- * Combo Chart Card (replica).
- *
- * Bar + line combo on independent left / right axes: signups as bars,
- * conversion as a line. Hovering dims the bars and the active point pulses.
+ * Combo Chart Card (replica) — rebuilt from the original homepage chunk
+ * (boardui.com LandingChartPreview "combo"): Sessions bars + Conversion
+ * line on independent axes, headline follows the hovered month, stat
+ * tiles under the plot when `tiles` is set.
  */
 
-const DATA = [
-  { label: "Jan", signups: 1820, conversion: 3.1 },
-  { label: "Feb", signups: 2140, conversion: 3.4 },
-  { label: "Mar", signups: 1980, conversion: 3.2 },
-  { label: "Apr", signups: 2460, conversion: 3.8 },
-  { label: "May", signups: 2310, conversion: 3.6 },
-  { label: "Jun", signups: 2790, conversion: 4.1 },
-  { label: "Jul", signups: 3120, conversion: 4.4 },
-  { label: "Aug", signups: 2980, conversion: 4.2 },
-  { label: "Sep", signups: 3340, conversion: 4.7 },
-  { label: "Oct", signups: 3610, conversion: 4.9 },
-  { label: "Nov", signups: 3420, conversion: 4.6 },
-  { label: "Dec", signups: 3890, conversion: 5.2 },
+export type ComboChartRow = { label: string; [key: string]: number | string };
+
+export type ComboChartSeriesDef = {
+  key: string;
+  label: string;
+  color?: string;
+  activeColor?: string;
+  format?: (value: number) => string;
+  axisFormat?: (value: number) => string;
+};
+
+export type ComboChartRange = {
+  id: string;
+  label: string;
+  data?: ComboChartRow[];
+  headline?: number;
+  delta?: number;
+};
+
+export type ComboChartCardProps = {
+  title?: string;
+  data?: ComboChartRow[];
+  bar?: ComboChartSeriesDef;
+  line?: ComboChartSeriesDef;
+  headline?: number;
+  delta?: number;
+  range?: string;
+  ranges?: ComboChartRange[];
+  defaultRange?: string;
+  onRangeChange?: (id: string) => void;
+  tiles?: boolean;
+  headlineFrom?: "bar" | "line";
+  caption?: (row: ComboChartRow | undefined) => string;
+  className?: string;
+};
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS_FULL: Record<string, string> = {
+  Jan: "January",
+  Feb: "February",
+  Mar: "March",
+  Apr: "April",
+  May: "May",
+  Jun: "June",
+  Jul: "July",
+  Aug: "August",
+  Sep: "September",
+  Oct: "October",
+  Nov: "November",
+  Dec: "December",
+};
+
+const rows = (sessions: number[], rate: number[], offset = 0): ComboChartRow[] =>
+  sessions.map((value, i) => ({ label: MONTHS[i + offset], sessions: value, rate: rate[i] }));
+
+const YEAR = rows(
+  [4200, 4800, 5600, 5200, 6400, 7100, 6800, 7600, 8400, 8100, 9200, 9800],
+  [2.4, 2.6, 3.1, 2.9, 3.4, 3.8, 3.6, 4.1, 4.4, 4.2, 4.8, 5.2],
+);
+
+const DEFAULT_RANGES: ComboChartRange[] = [
+  { id: "year", label: "This year", data: YEAR, delta: 0.094 },
+  {
+    id: "h2",
+    label: "Last 6 months",
+    data: rows([6800, 7600, 8400, 8100, 9200, 9800], [3.6, 4.1, 4.4, 4.2, 4.8, 5.2], 6),
+    delta: 0.121,
+  },
+  {
+    id: "prev",
+    label: "Last year",
+    data: rows(
+      [3100, 3400, 3900, 3700, 4300, 4600, 4400, 5100, 5400, 5200, 5900, 6300],
+      [1.9, 2.1, 2.4, 2.2, 2.7, 2.9, 2.8, 3.2, 3.3, 3.1, 3.6, 3.9],
+    ),
+    delta: -0.028,
+  },
 ];
 
-const MONTHS_FULL = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
+const compact = (value: number) =>
+  value >= 1000 ? `${Math.round(value / 100) / 10}K`.replace(".0K", "K") : String(Math.round(value));
+const percent = (value: number) => `${Math.round(10 * value) / 10}%`;
 
-function PulseDot({ cx, cy }: { cx?: number; cy?: number }) {
+const DEFAULT_BAR: ComboChartSeriesDef = { key: "sessions", label: "Sessions", format: formatChartNumber };
+const DEFAULT_LINE: ComboChartSeriesDef = {
+  key: "rate",
+  label: "Conversion",
+  color: "var(--color-chart-6)",
+  activeColor: "var(--color-chart-6-active)",
+  format: percent,
+};
+
+function PulseDot({ cx, cy, color }: { cx?: number; cy?: number; color: string }) {
   if (cx === undefined || cy === undefined) return null;
   return (
     <g>
+      <circle cx={cx} cy={cy} r={5} fill={color} opacity={0.3}>
+        <animate attributeName="r" values="5;13" dur="1.4s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0.35;0" dur="1.4s" repeatCount="indefinite" />
+      </circle>
       <circle
         cx={cx}
         cy={cy}
-        r={9}
-        fill="var(--color-chart-3-active)"
-        opacity={0.35}
-        className="animate-ping"
-        style={{ transformBox: "fill-box", transformOrigin: "center" }}
+        r={5}
+        fill={color}
+        stroke="var(--color-background-secondary-default)"
+        strokeWidth={3}
       />
-      <circle cx={cx} cy={cy} r={5} fill="var(--color-chart-3-active)" stroke="var(--color-background-secondary-default)" strokeWidth={2} />
     </g>
   );
 }
 
-export function ComboChartCard({ className }: { className?: string }) {
+export function ComboChartCard(props: ComboChartCardProps) {
+  const {
+    title = "Sessions",
+    data,
+    headline,
+    delta,
+    range,
+    ranges,
+    defaultRange,
+    onRangeChange,
+    tiles = false,
+    headlineFrom = "bar",
+    caption,
+    className,
+  } = props;
+  const bar = props.bar ?? DEFAULT_BAR;
+  const line = props.line ?? DEFAULT_LINE;
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
-  const hovering = activeIndex !== null && activeIndex < DATA.length;
-  const point = hovering ? DATA[activeIndex] : null;
-  const totalSignups = DATA.reduce((s, d) => s + d.signups, 0);
+  const hasExplicitSource = ranges !== undefined || range !== undefined || data !== undefined;
+  const resolvedRanges = ranges ?? (hasExplicitSource ? undefined : DEFAULT_RANGES);
+  const { selected, selectedId, select } = useChartRangeSelection(resolvedRanges, defaultRange, onRangeChange);
+  const chartData = selected?.data ?? data ?? YEAR;
+  const resolvedHeadline = selected?.headline ?? headline;
+  const resolvedDelta = selected?.delta ?? delta;
+
+  const barTone = resolveChartTone(0, bar.color, bar.activeColor);
+  const lineTone = resolveChartTone(1, line.color, line.activeColor);
+  const barFormat = bar.format ?? formatChartNumber;
+  const lineFormat = line.format ?? percent;
+
+  const valueAt = (series: ComboChartSeriesDef, index: number) => Number(chartData[index]?.[series.key] ?? 0);
+  const totalOf = (series: ComboChartSeriesDef) =>
+    chartData.reduce((sum, _row, i) => sum + valueAt(series, i), 0);
+  const averageOf = (series: ComboChartSeriesDef) =>
+    chartData.length ? totalOf(series) / chartData.length : 0;
+
+  const hovering = activeIndex !== null && activeIndex < chartData.length;
+  const headlineSeries = headlineFrom === "line" ? line : bar;
+  const otherSeries = headlineFrom === "line" ? bar : line;
+  const headlineFormat = headlineSeries === bar ? barFormat : lineFormat;
+  const otherFormat = otherSeries === bar ? barFormat : lineFormat;
+  const restingHeadline = resolvedHeadline ?? (headlineSeries === bar ? totalOf(bar) : averageOf(line));
+  const restingOther = otherSeries === bar ? totalOf(bar) : averageOf(line);
+  const headlineValue = hovering ? valueAt(headlineSeries, activeIndex) : restingHeadline;
+  const otherValue = hovering ? valueAt(otherSeries, activeIndex) : restingOther;
+  const monthName = hovering
+    ? (MONTHS_FULL[String(chartData[activeIndex].label)] ?? String(chartData[activeIndex].label))
+    : title;
+  const label = caption
+    ? `${monthName} · ${caption(hovering ? chartData[activeIndex] : undefined)}`
+    : `${monthName} · ${otherSeries.label} ${otherFormat(otherValue)}`;
 
   return (
-    <ChartCardShell
-      title="Signups & conversion"
-      subtitle="Bars on the left axis, conversion line on the right"
-      className={className}
-    >
-      <ChartHeadline
-        label={point ? MONTHS_FULL[DATA.indexOf(point)] : "Total signups · 2026"}
-        value={point ? `${point.signups.toLocaleString("en-US")} signups` : totalSignups.toLocaleString("en-US")}
-        sub={point ? `Conversion ${point.conversion}% that month` : "Average conversion 4.1%"}
+    <OriginalChartShell className={cx(tiles && "h-auto", className)}>
+      <OriginalChartHeader
+        label={label}
+        value={headlineValue}
+        format={headlineFormat}
+        delta={resolvedDelta !== undefined ? describeChartDelta(resolvedDelta) : undefined}
+        hovering={hovering}
+        range={range}
+        ranges={resolvedRanges}
+        rangeId={selectedId}
+        onRangeChange={(id) => {
+          setActiveIndex(null);
+          select(id);
+        }}
       />
-      <div className="h-56 w-full">
+      <div className={tiles ? "h-[196px] w-full flex-none" : "min-h-0 w-full flex-1"}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart
-            data={DATA}
-            margin={{ top: 8, right: 4, bottom: 0, left: 0 }}
-            barCategoryGap="32%"
+            data={chartData}
+            margin={{ top: 4, right: 0, bottom: 0, left: 0 }}
+            barCategoryGap="22%"
             onMouseMove={(state) => {
               const index = Number(state?.activeTooltipIndex);
-              if (state?.isTooltipActive && Number.isFinite(index)) setActiveIndex(index);
+              setActiveIndex(state?.isTooltipActive && Number.isInteger(index) ? index : null);
             }}
             onMouseLeave={() => setActiveIndex(null)}
           >
+            <CartesianGrid vertical={false} stroke="var(--color-chart-track)" strokeDasharray="4 4" />
             <YAxis
-              yAxisId="signups"
-              width={40}
-              domain={[0, 4400]}
+              yAxisId="bars"
+              width={44}
               tickCount={4}
-              tickFormatter={(v: number) => `${Math.round(v / 1000)}k`}
+              tickFormatter={bar.axisFormat ?? compact}
               tickLine={false}
               axisLine={false}
               tick={{ fontSize: 12, fill: "var(--color-text-tertiary)" }}
             />
             <YAxis
-              yAxisId="conversion"
+              yAxisId="line"
               orientation="right"
-              width={36}
-              domain={[0, 6]}
+              width={40}
               tickCount={4}
-              tickFormatter={(v: number) => `${v}%`}
+              tickFormatter={line.axisFormat ?? lineFormat}
               tickLine={false}
               axisLine={false}
               tick={{ fontSize: 12, fill: "var(--color-text-tertiary)" }}
             />
-            <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={10} interval="preserveStartEnd" tick={{ fontSize: 12, fill: "var(--color-text-tertiary)" }} />
-            <Tooltip content={() => null} cursor={{ fill: "var(--color-chart-track)", opacity: 0.4 }} />
-            <Bar yAxisId="signups" dataKey="signups" radius={[5, 5, 0, 0]} isAnimationActive animationDuration={450}>
-              {DATA.map((d, i) => (
+            <XAxis
+              dataKey="label"
+              tickLine={false}
+              axisLine={false}
+              tickMargin={12}
+              interval="preserveStartEnd"
+              tick={{ fontSize: 13, fill: "var(--color-text-tertiary)" }}
+            />
+            <Tooltip content={() => null} cursor={false} isAnimationActive={false} />
+            <Bar
+              yAxisId="bars"
+              dataKey={bar.key}
+              name={bar.label}
+              radius={[8, 8, 8, 8]}
+              maxBarSize={34}
+              activeBar={false}
+              isAnimationActive
+              animationDuration={450}
+            >
+              {chartData.map((row, i) => (
                 <Cell
-                  key={d.label}
-                  fill="var(--color-chart-4)"
-                  fillOpacity={activeIndex === null || activeIndex === i ? 0.9 : 0.3}
+                  key={String(row.label)}
+                  fill={i === activeIndex ? barTone.activeColor : barTone.color}
+                  opacity={hovering && i !== activeIndex ? 0.3 : 1}
+                  className="transition-opacity duration-200 ease-out"
                 />
               ))}
             </Bar>
             <Line
-              yAxisId="conversion"
+              yAxisId="line"
               type="monotone"
-              dataKey="conversion"
-              stroke="var(--color-chart-3-active)"
-              strokeWidth={2.5}
+              dataKey={line.key}
+              stroke="var(--color-background-secondary-default)"
+              strokeWidth={7}
+              strokeLinecap="round"
+              strokeLinejoin="round"
               dot={false}
-              activeDot={<PulseDot />}
+              activeDot={false}
+              legendType="none"
+              isAnimationActive
+              animationDuration={450}
+            />
+            <Line
+              yAxisId="line"
+              type="monotone"
+              dataKey={line.key}
+              name={line.label}
+              stroke={lineTone.activeColor}
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              dot={{
+                r: 3,
+                fill: lineTone.activeColor,
+                stroke: "var(--color-background-secondary-default)",
+                strokeWidth: 2,
+              }}
+              activeDot={<PulseDot color={lineTone.activeColor} />}
               isAnimationActive
               animationDuration={450}
             />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      <dl className="flex items-center gap-4 text-body-2-medium text-text-secondary">
-        <div className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-chart-4" aria-hidden />
-          <dt>Signups (left)</dt>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-chart-3-active" aria-hidden />
-          <dt>Conversion % (right)</dt>
-        </div>
-      </dl>
-    </ChartCardShell>
+      {tiles && (
+        <OriginalChartTiles
+          items={[
+            {
+              label: `${bar.label} · total`,
+              value: barFormat(hovering ? valueAt(bar, activeIndex) : totalOf(bar)),
+              color: barTone.color,
+              activeColor: barTone.activeColor,
+            },
+            {
+              label: `${line.label} · ${hovering ? "this month" : "average"}`,
+              value: lineFormat(hovering ? valueAt(line, activeIndex) : averageOf(line)),
+              color: lineTone.color,
+              activeColor: lineTone.activeColor,
+            },
+          ]}
+        />
+      )}
+    </OriginalChartShell>
   );
 }

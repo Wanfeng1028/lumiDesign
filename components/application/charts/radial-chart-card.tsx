@@ -130,7 +130,7 @@ function CenterShare({ percent, caption, stacked }: { percent: number; caption: 
     <div
       className={cx(
         "pointer-events-none absolute flex flex-col items-center justify-center",
-        stacked ? "inset-x-0 top-0 h-[78%] justify-end pb-3" : "inset-0",
+        stacked ? "inset-x-0 top-0 h-[78%] justify-end" : "inset-0",
       )}
     >
       <span className="animate-number-fade text-display-4-medium text-text-primary tabular-nums">{display}%</span>
@@ -251,60 +251,51 @@ export function RadialChartCard(props: RadialChartCardProps) {
         )}
       >
         {isStacked ? (
-          <>
-            {/* Track arc behind the segments. */}
-            <div className="absolute inset-0">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={[{ value: 1 }]}
-                    dataKey="value"
-                    cx="50%"
-                    cy="78%"
-                    innerRadius={76}
-                    outerRadius={106}
-                    startAngle={180}
-                    endAngle={0}
-                    cornerRadius={99}
-                    fill="var(--color-background-tertiary-default)"
-                    stroke="none"
-                    isAnimationActive={false}
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
+              <Pie
+                data={[{ value: 1 }]}
+                dataKey="value"
+                cx="50%"
+                cy="78%"
+                innerRadius={innerRadius}
+                outerRadius={outerRadius}
+                startAngle={180}
+                endAngle={0}
+                cornerRadius={99}
+                fill="var(--color-chart-track)"
+                stroke="none"
+                isAnimationActive={false}
+              />
+              <Pie
+                data={stackedRows}
+                dataKey="value"
+                nameKey="label"
+                cx="50%"
+                cy="78%"
+                innerRadius={innerRadius}
+                outerRadius={outerRadius}
+                startAngle={180}
+                endAngle={0}
+                paddingAngle={3}
+                cornerRadius={99}
+                stroke="none"
+                isAnimationActive
+                animationDuration={450}
+                onMouseEnter={(_, index: number) => setActiveIndex(index < rows.length ? index : null)}
+                onMouseLeave={() => setActiveIndex(null)}
+              >
+                {stackedRows.map((row, index) => (
+                  <Cell
+                    key={row.label}
+                    fill={activeIndex === index && tones[index] ? tones[index].activeColor : row.fill}
+                    opacity={hovering && activeIndex !== index ? 0.25 : 1}
+                    className="cursor-default transition-[fill,opacity] duration-200 ease-out"
                   />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-            <div className="absolute inset-0">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={stackedRows}
-                    dataKey="value"
-                    nameKey="label"
-                    cx="50%"
-                    cy="78%"
-                    innerRadius={76}
-                    outerRadius={106}
-                    startAngle={180}
-                    endAngle={0}
-                    paddingAngle={2}
-                    cornerRadius={99}
-                    stroke="none"
-                    onMouseEnter={(_, index: number) => setActiveIndex(index)}
-                    onMouseLeave={() => setActiveIndex(null)}
-                  >
-                    {stackedRows.map((row, index) => (
-                      <Cell
-                        key={row.label}
-                        fill={row.fill}
-                        fillOpacity={activeIndex === null || activeIndex === index ? 1 : 0.25}
-                        className="cursor-pointer transition-opacity duration-200"
-                      />
-                    ))}
-                  </Pie>
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          </>
+                ))}
+              </Pie>
+            </PieChart>
+          </ResponsiveContainer>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <RadialBarChart

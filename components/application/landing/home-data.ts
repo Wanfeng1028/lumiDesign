@@ -95,7 +95,7 @@ export const CHARTS: ChartItem[] = [
   { name: "Sankey chart", blurb: "Flows tinted by their source with share labels on the sinks and hover isolation.", href: "/components/sankey-chart-card", height: 430 },
   { name: "Stage bars", blurb: "The funnel as pill rows with name, value and share, plus a grid of stat tiles.", href: "/components/stage-bars-card", height: 430 },
   { name: "Radial chart", blurb: "Concentric rings over the chart track with each name set along its own arc - hover a ring and the rest fall back while the headline and its tile follow.", href: "/components/radial-chart-card", height: 465, mobileHeight: 530 },
-  { name: "Speedometer", blurb: "Half gauge of stacked segments with the primary share in the centre and tiles below.", href: "/components/radial-chart-card#variants", height: 465, mobileHeight: 530 },
+  { name: "Speedometer", blurb: "Half gauge of stacked segments with the primary share in the centre and tiles below.", href: "/components/radial-chart-card#variants", height: 465 },
   { name: "Area chart", blurb: "Stacked series with gradient fills - hover a month and the headline, legend and tiles follow.", href: "/components/area-chart-card", height: 365, mobileHeight: 430 },
   { name: "Combo chart", blurb: "Bars on one axis, a cased line on the other - volume and rate read together on one canvas.", href: "/components/combo-chart-card", height: 365 },
 ];

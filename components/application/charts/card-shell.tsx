@@ -103,6 +103,12 @@ export function resolveChartTone(index: number, color?: string, activeColor?: st
   return { color: `var(--color-chart-${n})`, activeColor: `var(--color-chart-${n}-active)` };
 }
 
+/** Original mono / neutral ink: mid grey on light, near-white on dark. */
+export const CHART_NEUTRAL_TONE = {
+  color: "var(--color-chart-neutral)",
+  activeColor: "color-mix(in srgb, var(--color-chart-neutral) 78%, black)",
+};
+
 export function describeChartDelta(delta: number): { label: string; color: "lime" | "rose" | "neutral" } {
   const pct = Math.round(1000 * Math.abs(delta)) / 10;
   if (pct === 0) return { label: "0.0%", color: "neutral" };

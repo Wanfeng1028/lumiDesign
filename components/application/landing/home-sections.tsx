@@ -559,7 +559,7 @@ function ChartPreview({ href }: { href: string }) {
         <RadarChartCard tiles radiusScale={1.15} plotOffsetY={-8} />
       );
     case "sankey-chart-card":
-      return <SankeyChartCard />;
+      return <SankeyChartCard className="h-[430px]" axisLabels={["Tracked time", "Share of tracked time"]} />;
     case "stage-bars-card":
       return <StageBarsCard />;
     case "radial-chart-card":
@@ -609,7 +609,7 @@ function ChartPreview({ href }: { href: string }) {
     case "area-chart-card":
       return <AreaChartCard tiles />;
     case "combo-chart-card":
-      return <ComboChartCard />;
+      return <ComboChartCard tiles />;
     default:
       return null;
   }
@@ -639,7 +639,7 @@ function ScaledChartPreview({
     const inner = innerRef.current;
     if (!outer || !inner) return;
     const update = () => {
-      setScale(Math.min(1, outer.clientWidth / 596));
+      setScale(Math.max(0.1, Math.min(1, outer.clientWidth / 596)));
       setMeasured(inner.offsetHeight || (window.innerWidth < 640 ? (mobileHeight ?? height) : height));
     };
     update();
@@ -653,7 +653,7 @@ function ScaledChartPreview({
     <div ref={outerRef} className="relative overflow-hidden" style={{ height: Math.round(measured * scale) }}>
       <div
         ref={innerRef}
-        className="pointer-events-none absolute top-0 left-1/2 w-[596px] origin-top"
+        className="absolute top-0 left-1/2 w-[596px] origin-top"
         style={{ transform: `translateX(-50%) scale(${scale})` }}
       >
         {children}
@@ -665,39 +665,56 @@ function ScaledChartPreview({
 function ChartsSection({ locale, charts }: { locale: SiteLocale; charts: HomeData["charts"] }) {
   return (
     <section className={cx(SECTION, "mt-40")} aria-label={homeString("Charts", locale)}>
-      <SectionHeading
-        title={homeString("Charts that make your data worth reading", locale)}
-        blurb={homeString(
-          "Radar, radial, funnel, Sankey and more - live Recharts cards with period switchers, hover focus and stat tiles, all on the same tokens.",
-          locale,
-        )}
-      />
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-        <ButtonLink href="/#pricing" variant="primary" size="medium">
-          {homeString("Get every chart with Pro", locale)}
-        </ButtonLink>
-        <ButtonLink href="/components" variant="secondary" size="medium" trailingIcon={RiArrowRightLine}>
-          {homeString("Browse all charts", locale)}
-        </ButtonLink>
+      <div className="flex w-full max-w-[635px] flex-col items-center text-center">
+        <div className="inline-flex h-9 items-center gap-1 rounded-2lg border border-border-button-default bg-background-primary-default p-2 text-body-medium text-text-primary shadow-xs">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/boardui_pro.png" alt="" width={20} height={20} className="theme-logo-light size-5" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/boardui_pro_dark.png" alt="" width={20} height={20} className="theme-logo-dark size-5" />
+          <span className="px-1">{homeString("Included with Pro", locale)}</span>
+        </div>
+        <h2 className={cx(H2, "mt-[11px]")}>
+          {homeString("Charts that make your data worth reading", locale)}
+        </h2>
+        <p className="mt-4 max-w-[570px] text-headline-medium text-pretty text-text-secondary">
+          {homeString(
+            "Radar, radial, funnel, Sankey and more - live Recharts cards with period switchers, hover focus and stat tiles, all on the same tokens.",
+            locale,
+          )}
+        </p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+          <ButtonLink href="/#pricing" variant="primary" size="medium" className="h-10 px-2.5">
+            {homeString("Get every chart with Pro", locale)}
+          </ButtonLink>
+          <ButtonLink href="/components" variant="secondary" size="medium" className="h-10 px-2.5">
+            {homeString("Browse all charts", locale)}
+          </ButtonLink>
+        </div>
       </div>
-      <div className="mt-10 grid w-full grid-cols-1 gap-5 sm:grid-cols-2">
+      <div className="mt-10 grid w-full grid-cols-1 items-start gap-x-5 gap-y-3 sm:grid-cols-2 sm:gap-5">
         {charts.map((chart) => (
           <article
             key={chart.name}
-            className="landing-showcase-card group/card relative isolate cursor-pointer overflow-hidden rounded-[28px] border border-transparent bg-background-primary-default [container-type:inline-size] dark:bg-transparent"
+            className="landing-showcase-card group/card relative isolate h-auto cursor-default overflow-hidden rounded-[28px] border border-transparent bg-background-primary-default [container-type:inline-size] dark:bg-transparent xl:h-auto"
           >
-            <ScaledChartPreview height={chart.height} mobileHeight={chart.mobileHeight}>
-              <ChartPreview href={chart.href} />
-            </ScaledChartPreview>
-            <div className="flex flex-col gap-1 px-5 pt-3 pb-5">
-              <h3 className="text-headline-medium text-text-primary">{chart.name}</h3>
-              <p className="line-clamp-2 text-headline-regular text-text-secondary">{chart.blurb}</p>
+            <div className="group/preview relative h-auto w-full overflow-hidden px-4 pt-4 xl:h-auto">
+              <ScaledChartPreview height={chart.height} mobileHeight={chart.mobileHeight}>
+                <ChartPreview href={chart.href} />
+              </ScaledChartPreview>
             </div>
-            <Link
-              href={chart.href}
-              aria-label={homeString("View {0}", locale).replace("{0}", chart.name)}
-              className="absolute inset-0 z-50 rounded-[25px] outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-            />
+            <div className="relative flex flex-col gap-1 px-5 pt-3 pb-5">
+              <h3 className="text-headline-medium text-text-primary">{chart.name}</h3>
+              <p className="line-clamp-none text-headline-regular text-pretty text-text-secondary">
+                {chart.blurb}
+              </p>
+              <Link
+                href={chart.href}
+                aria-label={homeString("View {0}", locale).replace("{0}", chart.name)}
+                className="absolute inset-0 z-50 rounded-b-[25px] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring"
+              >
+                <span className="sr-only">{homeString("View {0}", locale).replace("{0}", chart.name)}</span>
+              </Link>
+            </div>
           </article>
         ))}
       </div>
